@@ -1,5 +1,4 @@
 node_modules/
 .agent/skills-old/
 .gemini/
-.vscode/
 *.log
