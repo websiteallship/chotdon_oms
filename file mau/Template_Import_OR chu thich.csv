@@ -1,0 +1,67 @@
+﻿Cột,Diễn giải,Giá trị,Dữ liệu bắt buộc,Mặc định,Ghi chú
+Mã OR đối tác,Mã xuất kho của đối tác,Text,YES,,
+SKU (Barcode),Mã barcode sản phẩm,Text,YES,,
+Mã SKU đối tác,Mã sản phẩm đối tác,Text,YES,,
+ĐVT,Mã đơn vị tính,Text,NO,,"Nếu sản phẩm nhập có nhiều đơn vị tính, chọn mã đơn vị cần xuất"
+Số lượng,Số lượng sản phẩm cần xuất,Number,YES,,
+Kênh bán hàng,Mã kênh bán hàng,Text,NO,,Để xác định đơn hàng từ kênh bán hàng
+Yêu cầu chứng từ,Đơn xuất có kèm theo chứng từ hay không? - Có (YES)  - Không (NO),"YES, NO",NO,NO,
+Loại,Loại đơn xuất (đơn hàng),Order,YES,,
+Mã kho,Mã của kho xuất,Code,YES,,
+BizType,Đơn xuất cho khách hàng lẻ (B2C) hay đại lý (B2B),"B2B, B2C",YES,B2C,
+Branchcode,"Với BizType = B2B thì khi nhập Branchcode sẽ có thông tin của chi nhánh, ở đây là mã của chi nhánh",Text,NO,,
+AddressCode,Mã địa chỉ của đối tác (Branchcode),Text,NO,,
+Người mua,Họ tên người mua hàng,Text,YES,,
+Điện thoại,Số điện thoại người mua hàng,Text,YES,,
+Email,Email người mua hàng,Text,NO,,
+Địa chỉ giao hàng,"Địa chỉ giao hàng đầy đủ bao gồm cả địa chỉ, phường, quận, tỉnh/tp",Text,YES,,
+Tên phường/ xã,Tên phường/xã giao hàng,Text,NO,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Tên quận/ huyện,Tên quận/huyện giao hàng,Text,NO,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Tên tỉnh / tp,Tên tỉnh/ thành phố giao hàng,Text,NO,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Địa chỉ,Địa chỉ giao hàng,Text,YES,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Quận/huyện,Quận/huyện,Code,YES,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Phường/xã,Phường/Xã,Code,YES,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Mã Tình trạng hàng hóa,Mã Tình trạng hàng hóa của sản phẩm,Code,YES,,Tự động điền khi địa chỉ giao hàng hợp lệ
+Lấy hàng tại kho,Đơn hàng sẽ được lấy tại kho hay sử dụng dịch vụ vận chuyển do kho cung cấp,"YES, NO",YES,NO,
+Ghi chú,Ghi chú đơn xuất,Text,NO,,
+Ghi chú SKU,Ghi chú cho từng SKU,Text,NO,,
+Ghi chú đóng gói,Ghi chú đóng gói,Text,NO,,
+Giá,Giá của sản phẩm,Number,NO,,
+Giảm giá,Số tiền giảm,Number,NO,,
+Thu hộ,Số tiền cần thu hộ,Number,NO,,
+Khai giá,Khai giá,Number,NO,,
+Cần Đóng Gói,Để xác định đơn hàng có đóng gói hay không,"YES,NO",YES,YES,
+Mã Gói vận chuyển,Mã gói dịch vụ vận chuyển sử dụng cho đơn hàng,Code,YES,,
+Số xe,Số xe,Text,NO,,
+Số container,Số container,Text,NO,,
+Độ ưu tiên,Mức độ ưu tiên của đơn hàng,"1 = Bình thường 
+2 = Cao
+3 = Gấp",YES,1,
+Mã tham chiếu,"Dựa vào để tham khảo và đối chiếu với mã tham chiếu lúc nhập kho, nhằm biết được sản phẩm xuất kho là nằm trong đợt nhập hàng nào",Text,NO,,
+Tài xế,Thông tin tài xế,Text,NO,,
+Người trả cước," Trường dữ liệu này được dùng cho các đơn hàng có dữ liệu ""Lấy hàng tại kho = NO"". 
+
+Trường dữ liệu này chỉ định shipper sẽ thu cước (phí vận chuyển) khi đến lấy hàng ở người gửi hay khi giao hàng cho người nhận.
+","1 = ""Người gửi trả tiền""
+2 = ""Người nhận trả tiền""",NO,1,
+Mã quốc gia,Mã quốc gia của địa chỉ giao hàng (Alpha-2),Code,NO,YES,Mặc định theo mã quốc gia của kho
+HĐĐT - Tên người mua hàng,Thông tin tên người mua hàng xuất hóa đơn,Text,NO,,"Nếu giá trị rỗng, khi xuất hóa đơn sẽ mặc định theo BizType
+   + B2B: lấy thông tin được cấu hình theo đối tác | sổ địa chỉ
+   + B2C: lấy thông tin người mua của đơn hàng"
+Tên đơn vị,Thông tin tên đơn vị xuất hóa đơn,Text,NO,,
+Mã số thuế,Thông tin mã số thuế xuất hóa đơn,Text,NO,,
+CCCD / Hộ chiếu,Thông tin căn cước công dân hoặc hộ chiếu xuất hóa đơn,Text,NO,,
+Loại khách hàng,Thông tin loại khách hàng xuất hóa đơn,"0: Cá nhân, 1: Doanh nghiệp",NO,,"Nếu giá trị rỗng, khi xuất hóa đơn sẽ mặc định theo BizType
+   + B2B thì loại khách hàng sẽ là Doanh nghiệp
+   + B2C thì loại khách hàng sẽ là Cá nhân"
+HĐĐT - Địa chỉ,Thông tin địa chỉ xuất hóa đơn,Text,NO,,"Nếu giá trị rỗng, khi xuất hóa đơn sẽ mặc định theo BizType
+   + B2B: lấy thông tin được cấu hình theo đối tác | sổ địa chỉ
+   + B2C: lấy thông tin địa chỉ giao hàng của đơn hàng"
+HĐĐT - Số điện thoại,Thông tin số điện thoại xuất hóa đơn,Text,NO,,"Nếu giá trị rỗng, khi xuất hóa đơn sẽ mặc định theo BizType
+   + B2B: lấy thông tin được cấu hình theo đối tác | sổ địa chỉ
+   + B2C: lấy thông tin số điện thoại của đơn hàng"
+HĐĐT - Email,Thông tin email xuất hóa đơn,Text,NO,,"Nếu giá trị rỗng, khi xuất hóa đơn sẽ mặc định theo BizType
+   + B2B: lấy thông tin được cấu hình theo đối tác | sổ địa chỉ
+   + B2C: lấy thông tin email của đơn hàng"
+Tên ngân hàng,Thông tin tên ngân hàng xuất hóa đơn,Text,NO,,
+Số tài khoản Ngân hàng,Thông tin số tài khoản ngân hàng xuất hóa đơn,Text,NO,,
