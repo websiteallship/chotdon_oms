@@ -1,0 +1,3719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini-OMS</title>
+  <meta name="description" content="Mini-OMS — Xu ly leads, chot don, export Excel">
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Shoelace 2.20.1 — FREEZE -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css"/>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent:    '#2563EB',
+            'accent-lt': '#EFF6FF',
+            'accent-dim': '#1D4ED8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Hyperlist Virtual Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/hyperlist@latest/lib/index.js"></script>
+
+  <!-- SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* ===== DESIGN TOKENS (03-ui-ux-rules.md) ===== */
+    :root {
+      --bg: #FFFFFF; --surface: #F9FAFB; --border: #E5E7EB;
+      --text-pri: #111827; --text-sec: #6B7280; --text-dis: #9CA3AF;
+      --accent: #2563EB; --accent-lt: #EFF6FF; --accent-dim: #1D4ED8;
+      --s-new: #3B82F6;  --s-new-bg: #EFF6FF;
+      --s-call1: #F59E0B; --s-call1-bg: #FFFBEB;
+      --s-call2: #F97316; --s-call2-bg: #FFF7ED;
+      --s-call3: #EF4444; --s-call3-bg: #FEF2F2;
+      --s-done: #10B981;  --s-done-bg: #ECFDF5;
+      --s-fail: #6B7280;  --s-fail-bg: #F3F4F6;
+      --danger: #EF4444; --warning: #F59E0B; --warning-bg: #FFFBEB; --success: #10B981;
+      --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px;
+      --sidebar-w: 220px; --topbar-h: 52px; --bottom-nav-h: 60px; --content-max-w: 1280px;
+      --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; background: var(--bg); color: var(--text-pri); overflow: hidden; }
+
+    /* ===== LAYOUT ===== */
+    #app { display: flex; flex-direction: column; height: 100vh; }
+    #body { display: flex; flex: 1; overflow: hidden; }
+
+    /* ===== TOPBAR ===== */
+    #topbar {
+      height: var(--topbar-h); background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 16px; gap: 12px;
+      flex-shrink: 0; z-index: 30;
+    }
+    .topbar-logo { font-size: 15px; font-weight: 600; color: var(--text-pri); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .topbar-logo i { width: 18px; height: 18px; color: var(--accent); }
+    .topbar-sep { width: 1px; height: 20px; background: var(--border); }
+
+    /* ===== SIDEBAR ===== */
+    #sidebar {
+      width: var(--sidebar-w); background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+    }
+    .sidebar-section { padding: 12px 8px 4px; }
+    .sidebar-label { font-size: 11px; font-weight: 500; color: var(--text-dis); text-transform: uppercase; letter-spacing: .05em; padding: 0 10px; margin-bottom: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: var(--radius-md);
+      color: var(--text-sec); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: background 150ms, color 150ms;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .nav-item i { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--border); color: var(--text-pri); }
+    .nav-item.active { background: var(--accent-lt); color: var(--accent); }
+
+    /* ===== CONTENT ===== */
+    #content { flex: 1; overflow-y: auto; }
+    .view { display: none; padding: var(--space-lg); }
+    .view.active { display: block; }
+    .page-title { font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--text-pri); }
+    .page-sub { font-size: 13px; line-height: 1.5; font-weight: 400; color: var(--text-sec); margin-top: 2px; }
+
+    /* ===== BOTTOM NAV (mobile only) ===== */
+    #bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--bottom-nav-h); background: var(--bg);
+      border-top: 1px solid var(--border); z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      align-items: stretch; justify-content: space-around;
+    }
+    .bnav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; flex: 1; color: var(--text-sec);
+      font-size: 10px; font-weight: 500;
+      padding: 6px 4px; transition: color 150ms; border: none; background: none; cursor: pointer;
+    }
+    .bnav-item i { width: 20px; height: 20px; }
+    .bnav-item.active { color: var(--accent); }
+    .bnav-item:active { background: var(--accent-lt); border-radius: var(--radius-md); }
+
+    /* ===== STATUS BADGE (03-ui-ux-rules spec) ===== */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: var(--radius-sm);
+      font-size: 11px; font-weight: 500;
+    }
+    .status-badge::before { content: '●'; font-size: 8px; }
+    [data-status="NEW"]       { background: var(--s-new-bg);   color: var(--s-new); }
+    [data-status="CALL_1"]    { background: var(--s-call1-bg); color: var(--s-call1); }
+    [data-status="CALL_2"]    { background: var(--s-call2-bg); color: var(--s-call2); }
+    [data-status="CALL_3"]    { background: var(--s-call3-bg); color: var(--s-call3); }
+    [data-status="CONFIRMED"] { background: var(--s-done-bg);  color: var(--s-done); }
+    [data-status="CONFIRMED"]::before { content: '✓'; }
+    [data-status="FAILED"]    { background: var(--s-fail-bg);  color: var(--s-fail); }
+    [data-status="FAILED"]::before { content: '×'; }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #2563EB; color: white; border: none;
+      padding: 8px 16px; border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: background 150ms; font-family: inherit;
+    }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-primary:disabled { background: #93C5FD; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: white; color: var(--text-pri); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: var(--radius-md);
+      font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 500;
+      transition: background 150ms;
+    }
+    .btn-secondary:hover { background: var(--surface); }
+    .btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-danger {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #EF4444; color: white; border: none;
+      padding: 8px 16px; border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      transition: background 150ms;
+    }
+    .btn-danger:hover { background: #DC2626; }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+    .btn-primary i, .btn-secondary i, .btn-danger i { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-sm i { width: 14px !important; height: 14px !important; }
+
+    /* ===== FORMS ===== */
+    .oms-input {
+      border: 1px solid #D1D5DB; border-radius: var(--radius-md);
+      height: 36px; padding: 0 12px; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--text-pri);
+      width: 100%; outline: none; transition: border-color 150ms;
+      font-family: inherit; background: var(--bg);
+    }
+    .oms-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE; }
+    .oms-input.error { border-color: #EF4444; box-shadow: 0 0 0 3px #FECACA; }
+    .oms-label { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--text-sec); margin-bottom: 4px; }
+    .field-error { font-size: 11px; color: #EF4444; margin-top: 4px; }
+    .warn-inline { font-size: 11px; color: #D97706; display: flex; align-items: center; gap: 3px; }
+    .warn-inline i { width: 11px; height: 11px; }
+
+    /* ===== TABLE ===== */
+    .oms-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; font-weight: 400; }
+    .oms-table thead th {
+      background: var(--surface); color: var(--text-sec);
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+    }
+    .oms-table tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 150ms; }
+    .oms-table tbody tr:hover { background: var(--surface); }
+    .oms-table td { padding: 10px 12px; vertical-align: top; }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 20px; }
+    .kpi-value { font-size: 20px; font-weight: 600; color: var(--text-pri); }
+    .kpi-label { font-size: 13px; color: var(--text-sec); margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+      display: flex; gap: 8px; align-items: center;
+      padding: 10px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 10;
+    }
+    .search-wrap {
+      flex: 1; min-width: 120px;
+      display: flex; align-items: center; gap: 0;
+      border: 1px solid #D1D5DB; border-radius: var(--radius-md);
+      background: var(--bg); height: 36px; overflow: hidden;
+      transition: border-color 150ms;
+    }
+    .search-wrap:focus-within { border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE; }
+    .search-wrap i { width: 16px; height: 16px; color: var(--text-dis); flex-shrink: 0; margin-left: 10px; }
+    .search-wrap .oms-input {
+      border: none !important; box-shadow: none !important;
+      flex: 1; height: 100%; padding: 0 10px;
+      border-radius: 0;
+    }
+    .search-wrap .oms-input:focus { border: none; box-shadow: none; }
+
+    /* ===== TOOLTIP ===== */
+    .sku-warn-wrap { position: relative; display: inline-flex; align-items: center; }
+    .sku-warn-wrap .sku-tooltip {
+      display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: #1F2937; color: #fff; font-size: 11px; white-space: nowrap;
+      padding: 4px 8px; border-radius: var(--radius-sm); pointer-events: none; z-index: 20;
+    }
+    .sku-warn-wrap .sku-tooltip::after {
+      content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 4px solid transparent; border-top-color: #1F2937;
+    }
+    .sku-warn-wrap:hover .sku-tooltip { display: block; }
+
+    /* ===== SLIDE-OVER ===== */
+    #slide-over-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.25);
+      z-index: 40; transition: opacity 200ms;
+    }
+    #slide-over-overlay.hidden { display: none; }
+    #slide-over {
+      width: 500px; max-width: 90vw; height: auto; max-height: 85vh;
+      position: fixed; top: 50%; left: 50%;
+      background: white; border-radius: var(--radius-xl);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04), 0 0 0 1px rgba(0,0,0,.05);
+      overflow-y: auto; 
+      transform: translate(-50%, -50%) scale(0.95); opacity: 0;
+      transition: all 200ms ease; z-index: 50;
+      display: flex; flex-direction: column; pointer-events: none;
+    }
+    #slide-over.open { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+    #slide-over.hidden { display: none; }
+    .so-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+      position: relative;
+    }
+    .so-title { font-size: 15px; font-weight: 600; flex: 1; }
+    .so-close-btn {
+      position: absolute; top: 12px; right: 12px;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-sec); flex-shrink: 0;
+      transition: background 150ms;
+    }
+    .so-close-btn:hover { background: var(--border); color: var(--text-pri); }
+    .so-close-btn i { width: 20px; height: 20px; }
+    .so-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .so-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .so-section { margin-bottom: 20px; }
+    .so-section-title { font-size: 11px; font-weight: 500; color: var(--text-dis); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+    .so-field { margin-bottom: 12px; }
+    .so-field-label { font-size: 11px; color: var(--text-sec); margin-bottom: 3px; }
+    .so-field-value { font-size: 13px; color: var(--text-pri); }
+
+    /* ===== CARD ===== */
+    .card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; }
+    .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+    .card-scroll { overflow-x: auto; }
+
+    /* ===== DROPZONE ===== */
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: var(--radius-lg);
+      padding: 40px 24px; text-align: center;
+      transition: border-color 150ms, background 150ms; cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); background: var(--accent-lt); }
+    .dropzone i { width: 36px; height: 36px; color: var(--text-dis); margin: 0 auto 10px; display: block; }
+    .dropzone-text { font-size: 14px; color: var(--text-sec); }
+    .dropzone-hint { font-size: 12px; color: var(--text-dis); margin-top: 4px; }
+
+    /* ===== PAGINATION ===== */
+    .pagination { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
+    .pagination-info { font-size: 12px; color: var(--text-sec); flex: 1; }
+
+    /* ===== SKELETON (inline states) ===== */
+    .skeleton { background: var(--surface); border-radius: var(--radius-sm); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+    /* ===== SPINNER ===== */
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: currentColor;
+      border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0;
+    }
+    .spinner-dark { border-color: var(--border); border-top-color: var(--accent); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== SHOELACE overrides ===== */
+    sl-select::part(combobox) { height: 36px; font-size: 13px; border-color: #D1D5DB; border-radius: var(--radius-md); }
+    sl-select::part(combobox):focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #BFDBFE; }
+
+    /* ===== INLINE FEEDBACK ===== */
+    .inline-feedback { font-size: 12px; padding: 8px 12px; border-radius: var(--radius-md); display: flex; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
+    .inline-feedback i { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1px; }
+    .inline-feedback.success { background: var(--s-done-bg); color: var(--s-done); }
+    .inline-feedback.error   { background: var(--s-call3-bg); color: #B91C1C; }
+    .inline-feedback.warn    { background: var(--warning-bg); color: #92400E; }
+    .inline-feedback.info    { background: var(--accent-lt); color: #1E40AF; }
+
+    /* ===== MODE TABS (settings) ===== */
+    .mode-tabs { display: flex; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 16px; }
+    .mode-tab { flex: 1; padding: 9px 16px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; background: var(--surface); color: var(--text-sec); transition: background 150ms, color 150ms; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; }
+    .mode-tab i { width: 14px; height: 14px; }
+    .mode-tab.active { background: var(--accent); color: #fff; }
+
+    /* ===== TOAST (bottom-right, tối thiểu) ===== */
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .toast {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 500; pointer-events: auto;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.1);
+      animation: slideUp 150ms ease; max-width: 280px;
+    }
+    .toast i { width: 14px; height: 14px; flex-shrink: 0; }
+    .toast-success { background: var(--s-done-bg); color: var(--s-done); border: 1px solid #A7F3D0; }
+    .toast-error   { background: var(--s-call3-bg); color: #B91C1C; border: 1px solid #FECACA; }
+    .toast-info    { background: var(--accent-lt); color: #1E40AF; border: 1px solid #BFDBFE; }
+    @keyframes slideUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ===== RESPONSIVE MOBILE ===== */
+    @media (max-width: 767px) {
+      #sidebar { display: none; }
+      #bottom-nav { display: flex; }
+      #content { padding-bottom: calc(var(--bottom-nav-h) + 8px); }
+      .view { padding: 12px; }
+
+      /* Slide-over → Bottom sheet */
+      #slide-over {
+        width: 100% !important; max-width: none; height: 90vh; max-height: 90vh;
+        top: auto !important; bottom: 0 !important; right: 0 !important; left: 0 !important;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        transform: translateY(100%) !important; opacity: 1; pointer-events: none;
+        transition: transform 200ms ease;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      #slide-over.open { transform: translateY(0) !important; pointer-events: auto; }
+
+      /* Table → card list */
+      .oms-table, .oms-table thead, .oms-table tbody,
+      .oms-table th, .oms-table td, .oms-table tr { display: block; }
+      .oms-table thead { display: none; }
+      .oms-table tbody tr { margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; }
+      .oms-table td::before { content: attr(data-label); font-size: 11px; font-weight: 500; color: var(--text-sec); display: block; margin-bottom: 2px; }
+
+      /* Touch targets */
+      .btn-primary, .btn-secondary, .btn-danger { min-height: 44px; padding: 10px 20px; font-size: 15px; }
+      .oms-input { height: 44px; font-size: 16px; }
+
+      /* KPI scroll */
+      .kpi-grid { grid-template-columns: none; display: flex; overflow-x: auto; gap: 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .kpi-card { min-width: 140px; flex-shrink: 0; }
+    }
+    @media (min-width: 768px) {
+      #bottom-nav { display: none; }
+      #sidebar { display: flex; }
+    }
+    /* ===== COPY PHONE ===== */
+    .phone-wrap { display: flex; align-items: center; gap: 4px; }
+    .copy-phone-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-dis); cursor: pointer; flex-shrink: 0;
+      transition: all 120ms; opacity: 0;
+    }
+    .phone-wrap:hover .copy-phone-btn { opacity: 1; border-color: var(--border); color: var(--text-sec); background: var(--surface); }
+    .copy-phone-btn:active { transform: scale(.9); }
+    .copy-phone-btn i { width: 13px; height: 13px; pointer-events: none; }
+    /* ===== LOCATION SELECT ===== */
+    .loc-select {
+      border: 1px solid #D1D5DB; border-radius: var(--radius-md);
+      height: 32px; padding: 0 8px; font-size: 12px; color: var(--text-pri);
+      width: 100%; outline: none; transition: border-color 150ms;
+      font-family: inherit; background: var(--bg); cursor: pointer;
+    }
+    .loc-select:focus { border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE; }
+    .loc-select:disabled { background: var(--surface); color: var(--text-dis); cursor: not-allowed; }
+    .so-addr-edit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+    /* ===== COPY INLINE BTN ===== */
+    .copy-inline-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-sec); cursor: pointer; flex-shrink: 0;
+      transition: all 120ms;
+    }
+    .copy-inline-btn:hover { background: var(--border); }
+    .copy-inline-btn i { width: 13px; height: 13px; pointer-events: none; }
+    .sortable-th { cursor: pointer; user-select: none; }
+    .sortable-th:hover { background: var(--accent-lt); color: var(--accent); }
+    .sort-icon { font-size: 11px; font-style: normal; color: var(--accent); }
+  
+    /* ===== GLOBAL UTILITY CLASSES ===== */
+    .tc-sec { color: var(--text-sec); }
+    .tc-dis { color: var(--text-dis); }
+    .tc-pri { color: var(--text-pri); }
+    .tc-accent { color: var(--accent); }
+    .text-danger { color: #EF4444; }
+    .fs-11 { font-size: 11px; }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .fs-14 { font-size: 14px; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .icon-11 { width: 11px; height: 11px; }
+    .icon-13 { width: 13px; height: 13px; }
+    .icon-14 { width: 14px; height: 14px; }
+    .icon-16 { width: 16px; height: 16px; }
+    .icon-20 { width: 20px; height: 20px; }
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+  
+    /* ===== AUTO EXTRACTED UTILS ===== */
+    .tc-sec { color: var(--text-sec); }
+    .tc-dis { color: var(--text-dis); }
+    .tc-pri { color: var(--text-pri); }
+    .tc-accent { color: var(--accent); }
+    .text-danger { color: #EF4444; }
+    .fs-11 { font-size: 11px; }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .fs-14 { font-size: 14px; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .icon-11 { width: 11px; height: 11px; }
+    .icon-13 { width: 13px; height: 13px; }
+    .icon-14 { width: 14px; height: 14px; }
+    .icon-16 { width: 16px; height: 16px; }
+    .icon-20 { width: 20px; height: 20px; }
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .g-style-1 { width:180px; }
+    .g-style-2 { color:var(--s-done); }
+    .g-style-3 { width:160px; }
+    .g-style-4 { display:none;margin-top:12px; }
+    .g-style-5 { display:none;margin-top:14px; }
+    .g-style-6 { width:110px; }
+    .g-style-7 { display:none;background:var(--accent-lt); }
+    .g-style-8 { width:36px; }
+    .g-style-9 { width:80px; }
+    .g-style-10 { width:56px; }
+    .g-style-11 { background:var(--bg-sec);padding:4px;border-radius:6px;border:1px solid var(--border); }
+    .g-style-12 { width:160px;--sl-input-border-width:0;--sl-input-background-color:transparent; }
+    .g-style-13 { padding:0 6px;height:28px; }
+    .g-style-14 { flex-wrap:wrap; }
+    .g-style-15 { max-width:580px; }
+    .g-style-16 { background:var(--s-done-bg);color:var(--s-done);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .g-style-17 { border-bottom:1px solid var(--border); }
+    .g-style-18 { display:none;margin-top:24px; }
+    .g-style-19 { cursor:pointer; }
+    .g-style-20 { display:none;max-width:700px; }
+    .g-style-21 { display:none;max-width:800px; }
+    .g-style-22 { font-size:12px;color:var(--text-sec);margin-left:auto; }
+    .g-style-23 { display:none;max-width:900px; }
+    .g-style-24 { margin-left:auto; }
+    .g-style-25 { display:none;margin-top:16px; }
+    .g-style-26 { border-color:var(--border); }
+    .g-style-27 { width:16px;height:16px;color:var(--accent); }
+    .g-style-28 { color:var(--accent);border-color:var(--accent); }
+    .g-style-29 { border-color:var(--border);font-size:12px;color:var(--text-sec); }
+    .g-style-30 { color:var(--accent);font-weight:600; }
+    .g-style-31 { max-height:380px; }
+    .g-style-32 { width:32px; }
+    .g-style-33 { width:28px; }
+    .g-style-34 { width:40px; }
+    .g-style-35 { --width:480px; }
+    .g-style-36 { border-top:1px solid var(--border);padding-top:12px;margin-bottom:4px; }
+    .g-style-37 { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+    .g-style-38 { width:100%;--sl-input-height:36px; }
+    .g-style-39 { --width:520px; }
+    .g-style-40 { width:100%; }
+    .g-style-41 { font-size:12px;color:var(--text-sec);font-weight:600; }
+    .g-style-42 { margin-bottom:16px; }
+    .g-style-43 { width:130px; }
+    .g-style-44 { font-size:12px;color:var(--text-sec);margin-top:8px; }
+    .g-style-45 { font-size:12px;color:var(--text-sec);margin-bottom:6px; }
+    .g-style-46 { display:flex;flex-wrap:wrap;gap:6px; }
+    .g-style-47 { --width: 500px; }
+    .g-style-48 { margin-top:3px; }
+    .g-style-49 { font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .g-style-50 { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-sec); }
+    .g-style-51 { display:flex;align-items:center;gap:4px; }
+    .g-style-52 { width:200px; }
+    .g-style-53 { width:120px; }
+    .g-style-54 { margin:0; }
+    .g-style-55 { padding:3px 10px;font-size:11px; }
+    .g-style-56 { resize:vertical;font-size:12px;line-height:1.4; }
+    .g-style-57 { display:none;font-size:11px;margin-top:4px; }
+    .g-style-58 { margin-bottom:3px; }
+    .g-style-59 { font-size:14px;font-weight:500; }
+    .g-style-60 { width:220px; }
+    .g-style-61 { cursor:pointer;font-size:12px;color:var(--text-sec);user-select:none; }
+    .g-style-62 { font-size:11px;overflow:auto;max-height:120px;background:var(--bg-3);border-radius:6px;padding:8px;margin-top:6px;word-break:break-all;white-space:pre-wrap; }
+    .g-style-63 { display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border); }
+    .g-style-64 { margin-left:auto;color:var(--text-dis);font-size:11px; }
+    .g-style-65 { opacity:.55; }
+    .g-style-66 { background:#FFF7ED;color:#C2410C; }
+    .g-style-67 { background:#ECFDF5;color:#047857; }
+    .g-style-68 { width:14px;height:14px;color:var(--accent); }
+    .g-style-69 { font-weight:500;color:var(--text-pri); }
+    .g-style-70 { display:flex;gap:6px; }
+    .g-style-71 { cursor:grab;color:var(--text-dis);text-align:center; }
+    .g-style-72 { width:36px;text-align:center; }
+    .g-style-73 { width:72px; }
+    .g-style-74 { padding:3px 8px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;font-size:11px; }
+    .g-style-75 { opacity:.7; }
+    .g-style-76 { font-size:11px;gap:4px; }
+    .g-style-77 { width:12px;height:12px; }
+    .g-style-78 { font-size:10px;color:var(--text-dis);margin-left:4px; }
+    .g-style-79 { display:flex;gap:4px;flex-wrap:wrap; }
+    .g-style-80 { display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border); }
+    .g-style-81 { font-size:10px; }
+    .g-style-82 { font-size:13px;font-weight:600; }
+
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ===== TOPBAR ===== -->
+  <header id="topbar">
+    <span class="topbar-logo">
+      <i data-lucide="package"></i>
+      Mini-OMS
+    </span>
+    <div class="topbar-sep"></div>
+
+    <!-- Brand select dùng Shoelace sl-select -->
+    <sl-select id="brand-select" size="small" value=""  class="g-style-1">
+      <sl-option value="">Tat ca Brand</sl-option>
+      <sl-option value="ALL">Allship — Dao cat</sl-option>
+      <sl-option value="ZPT">Zapati — Dep da</sl-option>
+    </sl-select>
+
+    <div class="flex-1"></div>
+    <span id="topbar-user" class="text-xs text-gray-500"></span>
+  </header>
+
+  <div id="body">
+    <!-- ===== SIDEBAR (desktop) ===== -->
+    <nav id="sidebar" class="flex flex-col">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Menu</div>
+        <button id="nav-dashboard" class="nav-item active" onclick="navigateTo('dashboard')">
+          <i data-lucide="layout-dashboard"></i> Dashboard
+        </button>
+        <button id="nav-import" class="nav-item" onclick="navigateTo('import')">
+          <i data-lucide="upload"></i> Import CSV
+        </button>
+        <button id="nav-leads" class="nav-item" onclick="navigateTo('leads')">
+          <i data-lucide="users"></i> Chot Don
+        </button>
+        <button id="nav-orders" class="nav-item" onclick="navigateTo('orders')">
+          <i data-lucide="package"></i> Xuat Don
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">System</div>
+        <button id="nav-settings" class="nav-item" onclick="navigateTo('settings')">
+          <i data-lucide="settings"></i> Cai Dat
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===== CONTENT ===== -->
+    <main id="content">
+
+      <!-- === DASHBOARD === -->
+      <div id="view-dashboard" class="view active">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-sub" id="dash-brand-label">Allship — Dao cat bang keo</div>
+          </div>
+          <button class="btn-secondary btn-sm" onclick="loadDashboard()">
+            <i data-lucide="refresh-cw"></i> Tai lai
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value" id="kpi-total">—</div>
+            <div class="kpi-label">Tong leads</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value g-style-2"  id="kpi-confirmed">—</div>
+            <div class="kpi-label">Da chot</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value" class="tc-sec" id="kpi-failed">—</div>
+            <div class="kpi-label">That bai</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value" class="tc-accent" id="kpi-rate">—</div>
+            <div class="kpi-label">Ti le chot</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">10 don gan nhat</div>
+          <div class="card-scroll">
+            <table class="oms-table">
+              <thead>
+                <tr>
+                  <th>Khach hang</th>
+                  <th>SKU</th>
+                  <th>Trang thai</th>
+                  <th>Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-body">
+                <tr><td colspan="4" class="text-center py-6" class="tc-dis">Dang tai...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- === IMPORT === -->
+      <div id="view-import" class="view">
+        <div class="mb-5">
+          <div class="page-title">Import CSV</div>
+          <div class="page-sub">Upload file CSV tu LadiPage / TikTok / Facebook</div>
+        </div>
+
+        <div class="max-w-2xl">
+          <!-- Brand + Profile (Shoelace sl-select) -->
+          <div class="flex gap-3 mb-5">
+            <div>
+              <label class="oms-label">Brand</label>
+              <sl-select id="import-brand" size="small" value="ALL"  class="g-style-3">
+                <sl-option value="ALL">Allship</sl-option>
+                <sl-option value="ZPT">Zapati</sl-option>
+              </sl-select>
+            </div>
+            <div>
+              <label class="oms-label">Profile</label>
+              <sl-select id="import-profile" size="small" value="LadiPage"  class="g-style-3">
+                <sl-option value="LadiPage">LadiPage</sl-option>
+              </sl-select>
+            </div>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+            <i data-lucide="upload-cloud"></i>
+            <div class="dropzone-text">Kéo thả CSV vào đây hoặc <strong>Chon file</strong></div>
+            <div class="dropzone-hint">.csv — toi da 5MB</div>
+          </div>
+          <input type="file" id="file-input" accept=".csv"  class="hidden">
+
+          <!-- Schema diff result — inline feedback, KHÔNG toast -->
+          <div id="schema-diff-result"  class="g-style-4"></div>
+
+          <!-- Preview -->
+          <div id="csv-preview"  class="g-style-5">
+            <div class="oms-label mb-2">Xem truoc (5 dong dau)</div>
+            <div class="card-scroll card">
+              <table class="oms-table" id="preview-table"></table>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div id="import-actions" class="flex gap-3 mt-5 hidden" >
+            <button class="btn-secondary" onclick="resetImport()">
+              <i data-lucide="x"></i> Huy
+            </button>
+            <button id="btn-import" class="btn-primary" onclick="doImport()" disabled>
+              <i data-lucide="upload"></i> Import
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- === LEADS === -->
+      <div id="view-leads" class="view">
+        <div class="flex items-center gap-3 mb-1">
+          <div>
+            <div class="page-title">Chot Don</div>
+            <div class="page-sub" id="leads-meta">—</div>
+          </div>
+          <div class="flex-1"></div>
+        </div>
+
+        <!-- Filter bar sticky -->
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <i data-lucide="search"></i>
+            <input id="leads-search" class="oms-input" placeholder="Tim ten, SDT..." oninput="debounceSearch()">
+          </div>
+          <!-- Status filter via Shoelace -->
+          <sl-select id="leads-status-filter" size="small" placeholder="Tat ca trang thai" clearable  class="g-style-1">
+            <sl-option value="NEW">Moi</sl-option>
+            <sl-option value="CALL_1">Goi L1</sl-option>
+            <sl-option value="CALL_2">Goi L2</sl-option>
+            <sl-option value="CALL_3">Goi L3</sl-option>
+            <sl-option value="CONFIRMED">Da chot</sl-option>
+            <sl-option value="FAILED">That bai</sl-option>
+          </sl-select>
+          <sl-select id="leads-pagesize" size="small" value="10"  class="g-style-6">
+            <sl-option value="10">10 / trang</sl-option>
+            <sl-option value="30">30 / trang</sl-option>
+            <sl-option value="50">50 / trang</sl-option>
+          </sl-select>
+          <button class="btn-secondary btn-sm" onclick="loadLeads(AppState.currentPage)">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+
+        <!-- Bulk bar -->
+        <div id="bulk-bar" class="flex items-center gap-3 mb-3 px-1 py-2 rounded-md g-style-7" >
+          <input type="checkbox" id="check-all-th" onchange="toggleAllSelection(this)">
+          <span class="text-xs" class="tc-accent"><span id="bulk-count">0</span> duoc chon</span>
+          <button class="btn-primary btn-sm ml-auto" onclick="exportSelected()">
+            <i data-lucide="download"></i> Export Excel
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-scroll">
+            <table class="oms-table">
+              <thead>
+                <tr>
+                  <th  class="g-style-8"><input type="checkbox" id="check-all-cb" onchange="toggleAllSelection(this)"></th>
+                  <th class="sortable-th" onclick="setSortLeads('Người mua')">
+                    Khach hang <span class="sort-icon" data-col="Người mua"></span>
+                  </th>
+                  <th>San pham</th>
+                  <th>Địa chỉ</th>
+                  <th class="sortable-th" onclick="setSortLeads('_cod')">
+                    Thu ho <span class="sort-icon" data-col="_cod"></span>
+                  </th>
+                  <th class="sortable-th" onclick="setSortLeads('_Status')">
+                    Trang thai <span class="sort-icon" data-col="_Status"></span>
+                  </th>
+                  <th class="sortable-th g-style-9" onclick="setSortLeads('_ImportedAt')" >
+                    Ngay <span class="sort-icon" data-col="_ImportedAt"> ↓</span>
+                  </th>
+                  <th  class="g-style-10"></th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody">
+                <tr><td colspan="7" class="text-center py-10" class="tc-dis">Chua co du lieu</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="pagination-info" id="leads-pg-info">—</span>
+            <sl-select id="leads-pagesize-btm" size="small" value="10"  class="g-style-6">
+              <sl-option value="10">10 / trang</sl-option>
+              <sl-option value="30">30 / trang</sl-option>
+              <sl-option value="50">50 / trang</sl-option>
+            </sl-select>
+            <button id="pg-prev" class="btn-secondary btn-sm" onclick="loadLeads(AppState.currentPage-1)">
+              <i data-lucide="chevron-left"></i> Truoc
+            </button>
+            <button id="pg-next" class="btn-secondary btn-sm" onclick="loadLeads(AppState.currentPage+1)">
+              Sau <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- === ORDERS === -->
+      <div id="view-orders" class="view">
+        <div class="mb-5">
+          <div class="page-title">Xuat Don</div>
+          <div class="page-sub">Don CONFIRMED — san sang export</div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="btn-secondary btn-sm" onclick="loadOrders(AppState.ordersCurrentPage)">
+            <i data-lucide="refresh-cw"></i> Tai lai
+          </button>
+          <sl-select id="orders-pagesize" size="small" value="10"  class="g-style-6">
+            <sl-option value="10">10 / trang</sl-option>
+            <sl-option value="30">30 / trang</sl-option>
+            <sl-option value="50">50 / trang</sl-option>
+          </sl-select>
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-1 g-style-11" >
+            <sl-select id="orders-shipping-sel" size="small" placeholder="Chọn Gói Vận Chuyển"  class="g-style-12"></sl-select>
+            <button class="btn-secondary btn-sm g-style-13" onclick="navigateTo('settings');switchSettingsTab('shipping')" title="Quản lý Gói Vận Chuyển" >
+              <i data-lucide="settings"  class="icon-14"></i>
+            </button>
+          </div>
+          <button id="btn-export-orders" class="btn-primary btn-sm" onclick="exportOrdersConfirmed()" disabled>
+            <i data-lucide="download"></i> Export Excel (<span id="orders-sel-count">0</span>)
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-scroll">
+            <table class="oms-table">
+              <thead>
+                <tr>
+                  <th  class="g-style-8"><input type="checkbox" id="orders-check-all" onchange="toggleOrdersAll()"></th>
+                  <th>Khach hang</th>
+                  <th>SKU</th>
+                  <th>Qty</th>
+                  <th>Thu hộ</th>
+                  <th>Địa chỉ</th>
+                  <th>Import lúc</th>
+                  <th>Export</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr><td colspan="8" class="text-center py-10" class="tc-dis">Dang tai...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pagination mt-4">
+          <span class="pagination-info" id="orders-pg-info">—</span>
+          <sl-select id="orders-pagesize-btm" size="small" value="10"  class="g-style-6">
+            <sl-option value="10">10 / trang</sl-option>
+            <sl-option value="30">30 / trang</sl-option>
+            <sl-option value="50">50 / trang</sl-option>
+          </sl-select>
+          <button id="orders-pg-prev" class="btn-secondary btn-sm" onclick="loadOrders(AppState.ordersCurrentPage-1)">
+            <i data-lucide="chevron-left"></i> Truoc
+          </button>
+          <button id="orders-pg-next" class="btn-secondary btn-sm" onclick="loadOrders(AppState.ordersCurrentPage+1)">
+            Sau <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- === SETTINGS 5-TAB ADMIN PANEL === -->
+      <div id="view-settings" class="view">
+        <div class="mb-5">
+          <div class="page-title">Cài Đặt</div>
+        </div>
+
+        <div class="mode-tabs mb-6 g-style-14" >
+          <button id="stab-connection" class="mode-tab active" onclick="switchSettingsTab('connection')">
+            <i data-lucide="plug"></i> Ket noi
+          </button>
+          <button id="stab-brands" class="mode-tab" onclick="switchSettingsTab('brands')">
+            <i data-lucide="tag"></i> Brands
+          </button>
+          <button id="stab-products" class="mode-tab" onclick="switchSettingsTab('products')">
+            <i data-lucide="package"></i> San pham
+          </button>
+          <button id="stab-sources" class="mode-tab" onclick="switchSettingsTab('sources')">
+            <i data-lucide="refresh-cw"></i> Nguon Du Lieu
+          </button>
+          <button id="stab-shipping" class="mode-tab" onclick="switchSettingsTab('shipping')">
+            <i data-lucide="truck"></i> Goi Van Chuyen
+          </button>
+        </div>
+
+        <!-- ─── TAB: CONNECTION ─── -->
+        <div id="spanel-connection"  class="g-style-15">
+          <div id="current-sheet-card" class="card mb-6 hidden" >
+            <div class="px-4 py-3 flex items-center gap-3">
+              <div  class="g-style-16">
+                <i data-lucide="database"  class="icon-20"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-xs font-medium uppercase tracking-wider mb-1" class="tc-sec">Database hiện tại</div>
+                <div class="flex items-center gap-2">
+                  <span id="current-sheet-name" class="font-semibold text-sm" class="tc-pri"></span>
+                  <a id="current-sheet-link" href="#" target="_blank" class="tc-accent">
+                    <i data-lucide="external-link"  class="icon-14"></i>
+                  </a>
+                </div>
+              </div>
+              <div id="current-sheet-badge" class="ml-auto flex-shrink:0"></div>
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <div class="text-sm font-semibold mb-3 pb-2 g-style-17" >Ket noi Google Sheets</div>
+            <div class="mode-tabs">
+              <button id="tab-direct" class="mode-tab active" onclick="switchSheetTab('direct')"><i data-lucide="plug"></i> Sheet ID truc tiep</button>
+              <button id="tab-clone" class="mode-tab" onclick="switchSheetTab('clone')"><i data-lucide="copy"></i> Clone tu Sheet mau</button>
+            </div>
+            <div id="panel-direct">
+              <label class="oms-label">Sheet ID hoặc URL</label>
+              <div class="flex gap-2 mb-2">
+                <input id="direct-url-input" class="oms-input" placeholder="ID hoặc https://docs.google.com/spreadsheets/d/...">
+                <button id="btn-direct-connect" class="btn-primary whitespace-nowrap shrink-0" onclick="doDirectConnect()" >
+                  <i data-lucide="plug"></i> Ket noi
+                </button>
+              </div>
+              <div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Du lieu ghi <strong>truc tiep</strong> vao sheet nay.</span></div>
+            </div>
+            <div id="panel-clone"  class="hidden">
+              <label class="oms-label">URL Sheet mẫu</label>
+              <div class="flex gap-2 mb-2">
+                <input id="clone-url-input" class="oms-input" placeholder="https://docs.google.com/spreadsheets/d/...">
+                <button id="btn-clone-connect" class="btn-primary whitespace-nowrap shrink-0" onclick="doCloneConnect()" >
+                  <i data-lucide="copy"></i> Clone
+                </button>
+              </div>
+              <div class="inline-feedback info"><i data-lucide="info"></i><span>GAS tao ban sao. Sheet goc <strong>KHONG</strong> bi thay doi.</span></div>
+            </div>
+          </div>
+
+          <div id="sheets-init-result"  class="g-style-18">
+            <div class="text-sm font-semibold mb-3 pb-2 g-style-17" >Kết quả khởi tạo sheets</div>
+            <div id="sheets-init-list" class="text-sm"></div>
+          </div>
+
+          <!-- Master Location Import -->
+          <div class="mb-2 mt-8">
+            <div class="text-sm font-semibold mb-1 pb-2 g-style-17" >Dữ liệu Địa chỉ (Master Location)</div>
+            <div class="text-xs mb-3" class="tc-sec">
+              Import file <strong>Template_Import_OR quan huyen.csv</strong> (10.7K dong) de parser tu dong tach Tinh/Huyen/Xa tu dia chi. Chi can import 1 lan.
+            </div>
+            <div id="master-loc-status" class="inline-feedback info mb-3 hidden" >
+              <i data-lucide="map-pin"></i><span id="master-loc-text">Chua co du lieu</span>
+            </div>
+            <div class="flex gap-2 items-center flex-wrap">
+              <label class="btn-secondary btn-sm g-style-19" >
+                <i data-lucide="upload"></i> Chon file CSV
+                <input type="file" id="master-loc-file" accept=".csv"  onchange="handleMasterLocFile(this)" class="hidden">
+              </label>
+              <button id="btn-import-master-loc" class="btn-primary btn-sm hidden" onclick="doImportMasterLocation()" >
+                <i data-lucide="database"></i> Import vao Sheet
+              </button>
+              <span id="master-loc-filename" class="text-xs" class="tc-sec"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: BRANDS ─── -->
+        <div id="spanel-brands"  class="g-style-20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="text-sm font-semibold flex-1" >Quản lý Brands</div>
+            <button class="btn-primary btn-sm" onclick="openAddBrandDialog()">
+              <i data-lucide="plus"></i> Them Brand
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-scroll">
+              <table class="oms-table">
+                <thead><tr><th>Code</th><th>Tên</th><th>Mã Kho</th><th>Partner</th><th>BizType</th><th>Trang thai</th><th>Thao tác</th></tr></thead>
+                <tbody id="brands-table-body"><tr><td colspan="7" class="text-center py-6" class="tc-dis">Dang tai...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: PROFILES (HIDDEN — merged into Sources) ─── -->
+        <div id="spanel-profiles"  class="hidden"></div>
+
+        <!-- ─── TAB: PRODUCTS ─── -->
+        <div id="spanel-products"  class="g-style-21">
+          <div class="flex items-center gap-3 mb-4 flex-wrap">
+            <sl-select id="product-brand-sel" size="small" placeholder="Chọn Brand"  class="g-style-3">
+            </sl-select>
+            <button class="btn-secondary btn-sm" onclick="downloadProductTemplate()">
+              <i data-lucide="download"></i> Tai file mau
+            </button>
+            <button class="btn-secondary btn-sm" onclick="openImportProductsDialog()">
+              <i data-lucide="upload"></i> Import CSV
+            </button>
+            <button class="btn-primary btn-sm" onclick="openAddProductDialog()">
+              <i data-lucide="plus"></i> Them SKU
+            </button>
+            <span id="products-count"  class="g-style-22"></span>
+          </div>
+          <div class="card">
+            <div class="card-scroll">
+              <table class="oms-table">
+                <thead><tr><th>SKU</th><th>Ten SP</th><th>Model</th><th>Mau</th><th>Size</th><th>Gia</th></tr></thead>
+                <tbody id="products-table-body"><tr><td colspan="6" class="text-center py-6" class="tc-dis">Chọn brand để xem</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: SHIPPING PACKAGES ─── -->
+        <div id="spanel-shipping"  class="g-style-20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="text-sm font-semibold flex-1" >Quản lý Gói Vận Chuyển</div>
+            <button class="btn-primary btn-sm" onclick="openAddShippingDialog()">
+              <i data-lucide="plus"></i> Them Goi Moi
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-scroll">
+              <table class="oms-table">
+                <thead><tr><th>Code</th><th>Tên gói (Name)</th><th>Trang thai</th><th>Thao tác</th></tr></thead>
+                <tbody id="shipping-table-body"><tr><td colspan="4" class="text-center py-6" class="tc-dis">Dang tai...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: SOURCES (Nguồn Dữ Liệu — merged with Profiles) ─── -->
+        <div id="spanel-sources"  class="g-style-23">
+          <!-- Auto Sync card -->
+          <div class="card mb-4 px-4 py-3 flex items-center gap-4">
+            <div>
+              <div class="text-sm font-semibold" class="tc-pri">Auto Sync</div>
+              <div class="text-xs" class="tc-sec">Trigger chạy mỗi 5 phút (syncAllSources)</div>
+            </div>
+            <div id="trigger-badge" class="status-badge g-style-24" data-status="NEW" >Đang kiểm tra...</div>
+            <button id="btn-trigger-toggle" class="btn-secondary btn-sm" onclick="toggleSyncTrigger()">...</button>
+          </div>
+
+          <div class="flex items-center gap-3 mb-4">
+            <div class="text-sm font-semibold flex-1" >Nguồn Dữ Liệu</div>
+            <button class="btn-secondary btn-sm" onclick="openNewProfileDialog()">
+              <i data-lucide="plus"></i> Profile moi
+            </button>
+            <button class="btn-primary btn-sm" onclick="openAddSourceWizard()">
+              <i data-lucide="plus"></i> Them Nguon
+            </button>
+            <button class="btn-secondary btn-sm" onclick="loadSourcesList()">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-scroll">
+              <table class="oms-table">
+                <thead><tr><th>Tên nguồn</th><th>Brand</th><th>Tab</th><th>Profile</th><th>Trang thai</th><th>Sync cuối</th><th>Rows</th><th>Hành động</th></tr></thead>
+                <tbody id="sources-table-body"><tr><td colspan="8" class="text-center py-6" class="tc-dis">Chưa có nguồn nào</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Profiles chua co nguon (hien thi tu dong) -->
+          <div id="orphaned-profiles-section" class="card mt-4 px-4 py-3 g-style-4" >
+            <div class="text-sm font-semibold mb-2" class="tc-sec">&#9888; Profiles chua duoc gan nguon dong bo</div>
+            <div id="orphaned-profiles-list"></div>
+          </div>
+
+          <!-- Inline Profile Mapping Editor (hien khi click 'Xem Mapping') -->
+          <div id="inline-mapping-section"  class="g-style-25">
+            <div class="card">
+              <div class="px-4 py-3 flex items-center gap-3 border-b g-style-26" >
+                <i data-lucide="git-branch"  class="g-style-27"></i>
+                <span class="text-sm font-semibold" id="inline-mapping-title">Mapping: —</span>
+                <div  class="flex-1"></div>
+                <button class="btn-secondary btn-sm g-style-28" onclick="applyAutoMap()" title="Tự động đề xuất mapping" >
+                  <i data-lucide="wand-2"></i> Tu dong map
+                </button>
+                <button class="btn-secondary btn-sm" id="btn-edit-profile" onclick="renameCurrentProfile()" title="Đổi tên">
+                  <i data-lucide="edit-2"></i>
+                </button>
+                <button class="btn-secondary btn-sm" id="btn-delete-profile" onclick="deleteCurrentProfile()" title="Xóa">
+                  <i data-lucide="trash-2"></i>
+                </button>
+                <button class="btn-primary btn-sm" onclick="saveProfileMappings()" id="btn-save-mappings">
+                  <i data-lucide="save"></i> Luu (bump version)
+                </button>
+                <button class="btn-secondary btn-sm" onclick="closeInlineMappingEditor()" title="Đóng">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+              <div class="px-4 py-2 border-b g-style-29" >
+                <strong>Kéo-thả</strong> cac hang de sap xep thu tu. 
+                Version: <span id="profile-version-badge"  class="g-style-30"></span>
+              </div>
+              <div class="card-scroll g-style-31" >
+                <table class="oms-table" id="mapping-table">
+                  <thead>
+                    <tr>
+                      <th  class="g-style-32"></th>
+                      <th  title="Do tin cay tu dong map" class="g-style-33">≈</th>
+                      <th>Cột nguồn (CSV)</th>
+                      <th>Cột đích (Target)</th>
+                      <th>Transform</th>
+                      <th>Bắt buộc</th>
+                      <th>Mặc định</th>
+                      <th  class="g-style-34"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="mapping-tbody"></tbody>
+                </table>
+              </div>
+              <div class="px-4 py-3 flex gap-2">
+                <button class="btn-secondary btn-sm" onclick="addMappingRow()">
+                  <i data-lucide="plus"></i> Them cot
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== DIALOGS ==================== -->
+  <sl-dialog id="dlg-brand" label="Brand" class="dialog-overview g-style-35" >
+    <div class="mb-4">
+      <label class="oms-label">Brand Code <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-brand-code" class="oms-input" placeholder="Viết hoa, không dấu. VD: TNK">
+    </div>
+    <div class="mb-4">
+      <label class="oms-label">Tên Brand <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-brand-name" class="oms-input" placeholder="Tên hiển thị">
+    </div>
+    <!-- OR Export Defaults -->
+    <div  class="g-style-36">
+      <div class="text-sm font-semibold mb-3" class="tc-accent">⚙ OR Export Defaults</div>
+      <div  class="g-style-37">
+        <div>
+          <label class="oms-label">Mã kho <span  class="text-danger">*</span></label>
+          <input type="text" id="dlg-brand-makho" class="oms-input" placeholder="VD: KQ7">
+        </div>
+        <div>
+          <label class="oms-label">BizType <span  class="text-danger">*</span></label>
+          <select id="dlg-brand-biztype" class="oms-input">
+            <option value="B2C">B2C</option>
+            <option value="B2B">B2B</option>
+          </select>
+        </div>
+        <div>
+          <label class="oms-label">Gói vận chuyển <span  class="text-danger">*</span></label>
+          <sl-select id="dlg-brand-shipping" size="small"  class="g-style-38"></sl-select>
+        </div>
+        <div>
+          <label class="oms-label">Độ ưu tiên <span  class="text-danger">*</span></label>
+          <select id="dlg-brand-priority" class="oms-input">
+            <option value="1">1 - Bình thường</option>
+            <option value="2">2 - Cao</option>
+            <option value="3">3 - Gấp</option>
+          </select>
+        </div>
+        <div>
+          <label class="oms-label">Lấy tại kho <span  class="text-danger">*</span></label>
+          <select id="dlg-brand-pickupwh" class="oms-input">
+            <option value="YES">YES</option>
+            <option value="NO">NO</option>
+          </select>
+        </div>
+        <div>
+          <label class="oms-label">Người trả cước <span  class="text-danger">*</span></label>
+          <select id="dlg-brand-payer" class="oms-input">
+            <option value="1">1 - Người gửi</option>
+            <option value="2">2 - Người nhận</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <sl-button slot="footer" variant="default" onclick="document.getElementById('dlg-brand').hide()">Huy</sl-button>
+    <sl-button slot="footer" variant="primary" onclick="saveBrandDialog()">Luu</sl-button>
+  </sl-dialog>
+
+  <sl-dialog id="dlg-product" label="Thêm SKU" class="dialog-overview g-style-35" >
+    <div class="mb-4">
+      <label class="oms-label">SKU <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-prod-sku" class="oms-input" placeholder="VD: TNK001BL">
+    </div>
+    <div class="mb-4">
+      <label class="oms-label">Tên sản phẩm <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-prod-name" class="oms-input" placeholder="VD: Áo thun TNK màu xanh">
+    </div>
+    <div  class="mb-4 g-style-37">
+      <div>
+        <label class="oms-label">Model Code <span  class="text-danger">*</span></label>
+        <input type="text" id="dlg-prod-model" class="oms-input" placeholder="VD: TNK001">
+      </div>
+      <div>
+        <label class="oms-label">Size <span  class="text-danger">*</span></label>
+        <input type="text" id="dlg-prod-size" class="oms-input" placeholder="VD: L">
+      </div>
+      <div>
+        <label class="oms-label">Color Keywords <span  class="text-danger">*</span></label>
+        <input type="text" id="dlg-prod-color" class="oms-input" placeholder="VD: xanh, blue">
+      </div>
+      <div>
+        <label class="oms-label">Giá (VND) <span  class="text-danger">*</span></label>
+        <input type="number" id="dlg-prod-price" class="oms-input" placeholder="VD: 250000">
+      </div>
+    </div>
+    <sl-button slot="footer" variant="default" onclick="document.getElementById('dlg-product').hide()">Huy</sl-button>
+    <sl-button slot="footer" variant="primary" onclick="saveProductDialog()">Luu</sl-button>
+  </sl-dialog>
+
+  <sl-dialog id="dlg-profile" label="Tạo Profile Mới"  class="g-style-39">
+    <div class="mb-4">
+      <label class="oms-label">Brand</label>
+      <sl-select id="dlg-profile-brand" size="small" placeholder="Chọn Brand"  class="g-style-40"></sl-select>
+    </div>
+    <div class="mb-4">
+      <label class="oms-label">Ten Profile</label>
+      <input type="text" id="dlg-profile-name" class="oms-input" placeholder="VD: LadiPage, TikTok">
+    </div>
+    <div class="mb-3 g-style-41" >Lay cot tu du lieu mau (tuy chon):</div>
+    <sl-tab-group id="dlg-profile-src-type"  class="g-style-42">
+      <sl-tab slot="nav" panel="tab-url">URL Sheet</sl-tab>
+      <sl-tab slot="nav" panel="tab-csv">Upload CSV</sl-tab>
+      <sl-tab slot="nav" panel="tab-manual">Thủ công</sl-tab>
+      <sl-tab-panel name="tab-url">
+        <div class="flex gap-2 mt-2">
+          <input type="text" id="dlg-profile-sheet-url" class="oms-input flex-1"  placeholder="Paste Google Sheet URL">
+          <sl-select id="dlg-profile-sheet-tab" size="small"  placeholder="Chọn tab" class="g-style-43"></sl-select>
+          <button class="btn-secondary btn-sm" onclick="fetchProfileSheetTabs()">Lấy tab</button>
+        </div>
+        <div class="mt-2">
+          <button class="btn-secondary btn-sm" onclick="fetchProfileHeadersFromSheet()"><i data-lucide="download"></i> Lay cot</button>
+        </div>
+      </sl-tab-panel>
+      <sl-tab-panel name="tab-csv">
+        <div class="mt-2 flex gap-2 items-center">
+          <input type="file" id="dlg-profile-csv-input" accept=".csv"  onchange="readCsvHeaders(this)" class="hidden">
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('dlg-profile-csv-input').click()">
+            <i data-lucide="upload"></i> Chon file CSV
+          </button>
+          <span id="dlg-profile-csv-filename"  class="fs-12 tc-sec">Chua chon file</span>
+        </div>
+      </sl-tab-panel>
+      <sl-tab-panel name="tab-manual">
+        <p  class="g-style-44">Nhan "Tao moi" de vao editor va tu nhap ten cot.</p>
+      </sl-tab-panel>
+    </sl-tab-group>
+    <div id="dlg-profile-headers-preview"  class="mb-3 hidden">
+      <div  class="g-style-45">Cac cot tim thay:</div>
+      <div id="dlg-profile-headers-list"  class="g-style-46"></div>
+    </div>
+    <sl-button slot="footer" variant="default" onclick="document.getElementById('dlg-profile').hide()">Huy</sl-button>
+    <sl-button slot="footer" variant="primary" onclick="saveProfileDialog()">Tạo mới</sl-button>
+  </sl-dialog>
+
+
+  <sl-dialog id="dlg-source" label="Thêm Nguồn Sync"  class="g-style-47">
+    <div class="mb-4">
+      <label class="oms-label">Google Sheet URL hoac ID</label>
+      <div class="flex gap-2">
+        <input type="text" id="dlg-source-url" class="oms-input flex-1"  placeholder="Paste URL">
+        <button class="btn-secondary" onclick="fetchSourceTabs()">Lấy Tab</button>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="oms-label">Tab Name</label>
+      <sl-select id="dlg-source-tab" size="small" placeholder="Chọn tab (nhấn Lấy Tab trước)"></sl-select>
+    </div>
+    <div class="flex gap-4 mb-4">
+      <div  class="flex-1">
+        <label class="oms-label">Brand</label>
+        <sl-select id="dlg-source-brand" size="small" placeholder="Chọn Brand"></sl-select>
+      </div>
+      <div  class="flex-1">
+        <label class="oms-label">Profile</label>
+        <sl-select id="dlg-source-profile" size="small" placeholder="Chọn Profile"></sl-select>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="oms-label">Ten Nguon (Hien thi UI)</label>
+      <input type="text" id="dlg-source-name" class="oms-input" placeholder="VD: Allship - LadiPage">
+    </div>
+    <sl-button slot="footer" variant="default" onclick="document.getElementById('dlg-source').hide()">Huy</sl-button>
+    <sl-button slot="footer" variant="primary" onclick="saveSourceDialog()">Luu</sl-button>
+  </sl-dialog>
+
+
+  <!-- ===== BOTTOM NAV (mobile) ===== -->
+  <nav id="bottom-nav">
+    <button class="bnav-item active" id="bnav-dashboard" onclick="navigateTo('dashboard')">
+      <i data-lucide="layout-dashboard"></i>
+      <span>Dashboard</span>
+    </button>
+    <button class="bnav-item" id="bnav-import" onclick="navigateTo('import')">
+      <i data-lucide="upload"></i>
+      <span>Import</span>
+    </button>
+    <button class="bnav-item" id="bnav-leads" onclick="navigateTo('leads')">
+      <i data-lucide="users"></i>
+      <span>Chot Don</span>
+    </button>
+    <button class="bnav-item" id="bnav-orders" onclick="navigateTo('orders')">
+      <i data-lucide="package"></i>
+      <span>Xuất</span>
+    </button>
+    <button class="bnav-item" id="bnav-settings" onclick="navigateTo('settings')">
+      <i data-lucide="settings"></i>
+      <span>Cài Đặt</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== SLIDE-OVER ===== -->
+<div id="slide-over-overlay" class="hidden" onclick="closeSlideOver()"></div>
+<aside id="slide-over" class="hidden">
+  <div class="so-header">
+    <div>
+      <div class="so-title" id="so-name">—</div>
+      <div  id="so-status-badge" class="g-style-48"></div>
+    </div>
+    <button class="so-close-btn" onclick="closeSlideOver()" aria-label="Đóng">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+  <div class="so-body" id="so-body">
+    <div class="text-center py-10" class="tc-dis">Dang tai...</div>
+  </div>
+  <div class="so-footer" id="so-footer"></div>
+</aside>
+
+<!-- ===== CONFIRM DIALOG (Shoelace sl-dialog) ===== -->
+<sl-dialog id="confirm-dialog" label="Xac nhan">
+  <div id="confirm-dialog-body">Ban co chac muon thuc hien thao tac nay?</div>
+  <div slot="footer" class="flex gap-2 justify-end">
+    <button class="btn-secondary" onclick="document.getElementById('confirm-dialog').hide()">Huy</button>
+    <button id="confirm-dialog-ok" class="btn-primary">Xac nhan</button>
+  </div>
+</sl-dialog>
+
+
+<!-- ===== SHIPPING PACKAGE DIALOG ===== -->
+<sl-dialog id="shipping-dialog" label="Gói Vận Chuyển">
+  <input type="hidden" id="ship-id">
+  <div class="mb-3">
+    <label class="oms-label">Mã Code <span  class="text-danger">*</span></label>
+    <input type="text" id="ship-code" class="oms-input" placeholder="VD: ALL-Seller, STD, FAST...">
+    <div class="text-xs mt-1" class="tc-sec">Ma Code se duoc ghi truc tiep vao file export</div>
+  </div>
+  <div class="mb-4">
+    <label class="oms-label">Tên Gói (Name) <span  class="text-danger">*</span></label>
+    <input type="text" id="ship-name" class="oms-input" placeholder="VD: Giao chuẩn, Giao Nhanh...">
+  </div>
+  <div slot="footer" class="flex gap-2 justify-end">
+    <button class="btn-secondary" onclick="document.getElementById('shipping-dialog').hide()">Huy</button>
+    <button id="btn-save-shipping" class="btn-primary" onclick="saveShippingPackageUI()">Luu</button>
+  </div>
+</sl-dialog>
+
+<!-- ===== TOAST ===== -->
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+const AppState = {
+  activeBrand:     '',
+  activeView:      'dashboard',
+  selectedLead:    null,
+  leads:           [],
+  leadsHeaders:    [],
+  totalLeads:      0,
+  currentPage:     1,
+  leadsPageSize:   10,
+  ordersCurrentPage: 1,
+  ordersPageSize:  10,
+  selectedLeadIds:  new Set(),
+  selectedOrderIds: new Set(),
+  _csvText:        null,
+  _schemaOk:       false,
+  sortBy:          '_ImportedAt',
+  sortDir:         'desc',
+};
+
+// ============================================================
+// SECURITY: escHtml — MANDATORY before innerHTML
+// ============================================================
+function escHtml(s) {
+  return (s || '').toString()
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// LUCIDE — Rule 11: gọi sau mọi dynamic render
+// ============================================================
+function reIcons() { if (typeof lucide !== 'undefined') lucide.createIcons(); }
+
+// ============================================================
+// GAS CALLER
+// ============================================================
+function callGAS(fnName, params, { onSuccess, onError, onFinally } = {}) {
+  console.log('[GAS] calling:', fnName, typeof params === 'object' ? JSON.stringify(params).substring(0,200) : params);
+  google.script.run
+    .withSuccessHandler(r => {
+      console.log('[GAS] success:', fnName, r ? 'OK' : 'NULL');
+      if (r === null || r === undefined) {
+        onError && onError('Server tra ve null. Ham "' + fnName + '" co the chua ton tai hoac loi serialize.');
+      } else if (r.error) {
+        onError && onError(r.error);
+      } else {
+        onSuccess && onSuccess(r);
+      }
+      onFinally && onFinally();
+    })
+    .withFailureHandler(err => {
+      console.error('[GAS] failure:', fnName, err);
+      onError && onError(err.message || 'Loi khong xac dinh');
+      onFinally && onFinally();
+    })
+    [fnName](params);
+}
+
+// ============================================================
+// TOAST — minimal, icon Lucide, KHÔNG emoji
+// ============================================================
+const TOAST_ICONS = { success:'check-circle', error:'x-circle', info:'info', warn:'alert-triangle' };
+function showToast(msg, type = 'info', duration = 2800) {
+  const icon = TOAST_ICONS[type] || 'info';
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<i data-lucide="${icon}"></i><span>${escHtml(msg)}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  reIcons();
+  setTimeout(() => el.remove(), duration);
+}
+
+// ============================================================
+// CONFIRM DIALOG (sl-dialog)
+// ============================================================
+function confirmAction(msg, onConfirm) {
+  document.getElementById('confirm-dialog-body').textContent = msg;
+  const btn = document.getElementById('confirm-dialog-ok');
+  btn.onclick = () => { document.getElementById('confirm-dialog').hide(); onConfirm(); };
+  document.getElementById('confirm-dialog').show();
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigateTo(view) {
+  localStorage.setItem('activeView', view);
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(n => n.classList.remove('active'));
+
+  const viewEl = document.getElementById('view-' + view);
+  const navEl  = document.getElementById('nav-' + view);
+  const bnavEl = document.getElementById('bnav-' + view);
+  if (viewEl) viewEl.classList.add('active');
+  if (navEl)  navEl.classList.add('active');
+  if (bnavEl) bnavEl.classList.add('active');
+
+  AppState.activeView = view;
+  if (view === 'dashboard') loadDashboard();
+  if (view === 'leads')     loadLeads(1);
+  if (view === 'orders')    loadOrders();
+  if (view === 'settings')  loadSettings();
+}
+
+// ============================================================
+// BRAND SWITCHER (Shoelace sl-select)
+// ============================================================
+document.getElementById('brand-select').addEventListener('sl-change', function() {
+  AppState.activeBrand = this.value;
+  document.getElementById('import-brand').value = this.value;
+  if (AppState.activeView === 'dashboard') loadDashboard();
+  if (AppState.activeView === 'leads')     loadLeads(1);
+  if (AppState.activeView === 'orders')    loadOrders();
+});
+
+// Profile selector cập nhật khi đổi Brand trong Import
+document.getElementById('import-brand').addEventListener('sl-change', function() {
+  loadImportProfiles(this.value);
+});
+
+// Phân trang & Lọc cho Leads / Orders
+document.getElementById('leads-status-filter').addEventListener('sl-change', () => loadLeads(1));
+['leads-pagesize', 'leads-pagesize-btm'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('sl-change', function() {
+      const val = this.value;
+      AppState.leadsPageSize = parseInt(val);
+      document.getElementById('leads-pagesize').value = val;
+      document.getElementById('leads-pagesize-btm').value = val;
+      loadLeads(1);
+    });
+  }
+});
+
+['orders-pagesize', 'orders-pagesize-btm'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('sl-change', function() {
+      const val = this.value;
+      AppState.ordersPageSize = parseInt(val);
+      document.getElementById('orders-pagesize').value = val;
+      document.getElementById('orders-pagesize-btm').value = val;
+      loadOrders(1);
+    });
+  }
+});
+
+function loadImportProfiles(brandCode) {
+  callGAS('getProfiles', brandCode, {
+    onSuccess(r) {
+      const profiles = r.data || [];
+      const select = document.getElementById('import-profile');
+      if (profiles.length === 0) {
+        select.innerHTML = '<sl-option value="">Chua co profile</sl-option>';
+      } else {
+        select.innerHTML = profiles.map(p =>
+          `<sl-option value="${escHtml(p.profileName)}">${escHtml(p.profileName)}</sl-option>`
+        ).join('');
+        select.value = profiles[0].profileName;
+      }
+    },
+    onError() { /* silent — giữ default */ }
+  });
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtVND(n) {
+  const num = Number(n);
+  return num ? num.toLocaleString('vi-VN') + ' d' : '—';
+}
+
+const STATUS_LABEL = { NEW:'Moi', CALL_1:'Goi L1', CALL_2:'Goi L2', CALL_3:'Goi L3', CONFIRMED:'Da chot', FAILED:'That bai' };
+function statusBadgeHtml(s) {
+  return `<span class="status-badge" data-status="${escHtml(s)}">${escHtml(STATUS_LABEL[s] || s)}</span>`;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function loadDashboard() {
+  callGAS('getDashboardStats', AppState.activeBrand || null, {
+    onSuccess(r) {
+      const d = r.data || { total: 0, confirmed: 0, failed: 0, confirmRate: 0, recent: [] };
+      document.getElementById('kpi-total').textContent     = d.total;
+      document.getElementById('kpi-confirmed').textContent = d.confirmed;
+      document.getElementById('kpi-failed').textContent    = d.failed;
+      document.getElementById('kpi-rate').textContent      = d.confirmRate + '%';
+
+      const tbody = document.getElementById('dash-recent-body');
+      if (!d.recent || d.recent.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 tc-dis" >Chua co du lieu</td></tr>';
+        return;
+      }
+      tbody.innerHTML = d.recent.map(r => `
+        <tr>
+          <td data-label="Khach hang"><strong>${escHtml(r.name)}</strong></td>
+          <td data-label="SKU">${escHtml(r.sku || '—')}</td>
+          <td data-label="Trang thai">${statusBadgeHtml(r.status)}</td>
+          <td data-label="Thời gian"  class="fs-12 tc-sec">${escHtml(r.at)}</td>
+        </tr>
+      `).join('');
+    },
+    onError(e) { showToast('Lỗi dashboard: ' + e, 'error'); }
+  });
+}
+
+// ============================================================
+// IMPORT
+// ============================================================
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault(); dropzone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFileSelected(f);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFileSelected(fileInput.files[0]); });
+
+function handleFileSelected(file) {
+  if (!file.name.endsWith('.csv')) { showToast('Chỉ hỗ trợ .csv', 'error'); return; }
+  if (file.size > 5 * 1024 * 1024) { showToast('File quá 5MB', 'error'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    AppState._csvText  = e.target.result;
+    AppState._schemaOk = false;
+    document.getElementById('btn-import').disabled = true;
+    renderCsvPreview(AppState._csvText, 5);
+    runSchemaDiff(AppState._csvText);
+    document.getElementById('import-actions').style.display = 'flex';
+    dropzone.querySelector('.dropzone-text').innerHTML = `<strong>${escHtml(file.name)}</strong> (${(file.size/1024).toFixed(0)} KB) da chon`;
+    reIcons();
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function renderCsvPreview(csvText, maxRows) {
+  const lines   = csvText.split(/\r?\n/).filter(l => l.trim());
+  const headers = parseCsvLine(lines[0] || '');
+  let html = '<thead><tr>' + headers.map(h => `<th>${escHtml(h)}</th>`).join('') + '</tr></thead><tbody>';
+  for (let i = 1; i <= Math.min(maxRows, lines.length - 1); i++) {
+    const vals = parseCsvLine(lines[i]);
+    html += '<tr>' + vals.map(v =>
+      `<td  title="${escHtml(v)}" class="g-style-49">${escHtml(v)}</td>`
+    ).join('') + '</tr>';
+  }
+  html += '</tbody>';
+  document.getElementById('preview-table').innerHTML = html;
+  document.getElementById('csv-preview').style.display = 'block';
+}
+
+function parseCsvLine(line) {
+  const result = []; let current = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (inQ && line[i+1] === '"') { current += '"'; i++; } else inQ = !inQ; }
+    else if (ch === ',' && !inQ) { result.push(current.trim()); current = ''; }
+    else current += ch;
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function runSchemaDiff(csvText) {
+  const brandCode   = document.getElementById('import-brand').value;
+  const profileName = document.getElementById('import-profile').value;
+  const diffDiv     = document.getElementById('schema-diff-result');
+  diffDiv.innerHTML = '<div  class="g-style-50"><span class="spinner spinner-dark"></span> Kiem tra schema...</div>';
+  diffDiv.style.display = 'block';
+
+  callGAS('detectSchemaDiffFn', { brandCode, profileName, csvText }, {
+    onSuccess(r) {
+      const d = r.data;
+      let html = '';
+      if (d.matched.length > 0) {
+        html += `<div class="inline-feedback success"><i data-lucide="check-circle"></i><span>Khớp ${d.matched.length} cột: ${d.matched.map(escHtml).join(', ')}</span></div>`;
+      }
+      if (d.added.length > 0) {
+        html += `<div class="inline-feedback info"><i data-lucide="info"></i><span>Cột mới (vào _Extra): ${d.added.map(escHtml).join(', ')}</span></div>`;
+      }
+      if (d.fuzzy && d.fuzzy.length > 0) {
+        html += `<div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Gần giống: ${d.fuzzy.map(f => `"${escHtml(f.required)}" &rarr; "${escHtml(f.suggested)}"`).join(', ')}</span></div>`;
+      }
+      if (d.removed.length > 0) {
+        html += `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>BLOCK: Thiếu cột bắt buộc: ${d.removed.map(escHtml).join(', ')}</span></div>`;
+        AppState._schemaOk = false;
+        document.getElementById('btn-import').disabled = true;
+      } else {
+        AppState._schemaOk = true;
+        document.getElementById('btn-import').disabled = false;
+      }
+      diffDiv.innerHTML = html;
+      reIcons();
+    },
+    onError(e) {
+      diffDiv.innerHTML = `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>Lỗi kiểm tra: ${escHtml(e)}</span></div>`;
+      reIcons();
+    }
+  });
+}
+
+function doImport() {
+  if (!AppState._csvText || !AppState._schemaOk) return;
+  const brandCode   = document.getElementById('import-brand').value;
+  const profileName = document.getElementById('import-profile').value;
+  const btn = document.getElementById('btn-import');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Đang import...';
+
+  callGAS('importLeadsBatch', { csvText: AppState._csvText, brandCode, profileName }, {
+    onSuccess(r) {
+      showToast(`Import ${r.data.count} leads`, 'success', 4000);
+      resetImport();
+      navigateTo('leads');
+    },
+    onError(e) {
+      // Inline feedback, không toast cho lỗi dài
+      const diffDiv = document.getElementById('schema-diff-result');
+      diffDiv.innerHTML = `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>${escHtml(e)}</span></div>`;
+      diffDiv.style.display = 'block';
+      reIcons();
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="upload"></i> Import';
+      reIcons();
+    }
+  });
+}
+
+function resetImport() {
+  AppState._csvText = null; AppState._schemaOk = false;
+  document.getElementById('csv-preview').style.display        = 'none';
+  document.getElementById('schema-diff-result').style.display = 'none';
+  document.getElementById('import-actions').style.display     = 'none';
+  fileInput.value = '';
+  dropzone.querySelector('.dropzone-text').innerHTML = 'Kéo thả CSV vào đây hoặc <strong>Chon file</strong>';
+  document.getElementById('btn-import').disabled = true;
+}
+
+// ============================================================
+// LEADS
+// ============================================================
+let _searchTimer = null;
+function debounceSearch() {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(() => loadLeads(1), 300);
+}
+
+function getLeadsStatusFilter() {
+  const sl = document.getElementById('leads-status-filter');
+  return sl ? (sl.value || null) : null;
+}
+
+// loadLeads — defined below in SORT LEADS section (single definition)
+
+function renderLeadsTable(leads, total, page) {
+  const ps = AppState.leadsPageSize, start = (page-1)*ps+1, end = Math.min(page*ps, total);
+  document.getElementById('leads-meta').textContent    = `${total} leads`;
+  document.getElementById('leads-pg-info').textContent = total > 0 ? `${start}-${end} / ${total}` : 'Khong co du lieu';
+  document.getElementById('pg-prev').disabled = page <= 1;
+  document.getElementById('pg-next').disabled = end >= total;
+
+  const tbody = document.getElementById('leads-tbody');
+  if (!leads || leads.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 tc-dis" >Khong co leads</td></tr>';
+    return;
+  }
+  tbody.innerHTML = leads.map(lead => {
+    const id       = lead['_ID'] || '';
+    const name     = lead['Người mua'] || '';
+    const phone    = lead['Điện thoại'] || '';
+    const sku      = lead['_sku'] || '';
+    const qty      = lead['_qty'] || '';
+    const street   = lead['_street']   || '';
+    const ward     = lead['_ward']     || '';
+    const district = lead['_district'] || '';
+    const province = lead['_province'] || '';
+    const fullAddr = [street, ward, district, province].filter(Boolean).join(', ');
+    const cod      = lead['_cod'] || '';
+    const status   = lead['_Status'] || 'NEW';
+    const skuWarn = !sku
+      ? `<span class="sku-warn-wrap warn-inline ml-1"><i data-lucide="alert-triangle"></i><span class="sku-tooltip">Chua xac dinh SKU — can chon mau</span></span>`
+      : '';
+    const checked  = AppState.selectedLeadIds.has(id) ? 'checked' : '';
+    return `<tr data-lead-id="${escHtml(id)}">
+      <td><input type="checkbox" class="lead-check" value="${escHtml(id)}" ${checked}></td>
+      <td data-label="Khach hang">
+        <div  class="fw-500">${escHtml(name)}</div>
+        <div class="phone-wrap">
+          <span  class="fs-12 tc-sec">${escHtml(phone)}</span>
+          ${phone ? `<button class="copy-phone-btn" onclick="copyPhone(event,'${escHtml(phone)}')" title="Copy SĐT"><i data-lucide="copy"></i></button>` : ''}
+        </div>
+      </td>
+      <td data-label="San pham"  class="g-style-51">
+        ${qty ? `<span>${escHtml(String(qty))}x</span>` : ''}
+        <span>${escHtml(sku)}</span>${skuWarn}
+      </td>
+      <td data-label="Địa chỉ"  title="${escHtml(fullAddr)}" class="fs-12">${escHtml(fullAddr || '—')}</td>
+      <td data-label="Thu hộ">${fmtVND(cod)}</td>
+      <td data-label="Trang thai">${statusBadgeHtml(status)}</td>
+      <td data-label="Ngày"  class="fs-12 tc-sec">${escHtml(lead['_ImportedAt']||'')}</td>
+      <td><button class="btn-secondary btn-sm view-btn" data-id="${escHtml(id)}">Xem</button></td>
+    </tr>`;
+  }).join('');
+  reIcons();
+}
+
+document.getElementById('leads-tbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-lead-id]');
+  if (!tr) return;
+  const id = tr.dataset.leadId;
+  if (e.target.matches('.lead-check')) {
+    if (e.target.checked) AppState.selectedLeadIds.add(id);
+    else AppState.selectedLeadIds.delete(id);
+    updateBulkBar(); return;
+  }
+  openSlideOver(id);
+});
+
+function doCopyUI(btn, text) {
+  const onSuccess = () => {
+    showToast('Đã copy', 'success');
+    const icon = btn.querySelector('i');
+    if (icon) { icon.setAttribute('data-lucide', 'check'); lucide.createIcons({ nodes: [icon] }); }
+    btn.style.color = 'var(--success)';
+    if (btn.classList.contains('copy-phone-btn')) btn.style.borderColor = 'var(--success)';
+    setTimeout(() => {
+      if (icon) { icon.setAttribute('data-lucide', 'copy'); lucide.createIcons({ nodes: [icon] }); }
+      btn.style.color = '';
+      if (btn.classList.contains('copy-phone-btn')) btn.style.borderColor = '';
+    }, 1200);
+  };
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) onSuccess(); else showToast('Khong the copy', 'error');
+    } catch(e) { showToast('Khong the copy', 'error'); }
+  };
+  
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyPhone(e, phone) {
+  e.stopPropagation();
+  doCopyUI(e.currentTarget, phone);
+}
+
+function toggleAllSelection(src) {
+  // src = checkbox element that was clicked; fallback to check-all-cb if called programmatically
+  const cb = src || document.getElementById('check-all-cb');
+  const checked = cb ? cb.checked : false;
+  document.querySelectorAll('.lead-check').forEach(c => {
+    c.checked = checked;
+    if (checked) AppState.selectedLeadIds.add(c.value);
+    else AppState.selectedLeadIds.delete(c.value);
+  });
+  updateBulkBar();
+}
+
+function updateBulkBar() {
+  const n = AppState.selectedLeadIds.size;
+  const bar = document.getElementById('bulk-bar');
+  bar.style.display = n > 0 ? 'flex' : 'none';
+  document.getElementById('bulk-count').textContent = n;
+  // Sync check-all checkboxes
+  const total = document.querySelectorAll('.lead-check').length;
+  ['check-all-th', 'check-all-cb'].forEach(id => {
+    const cb = document.getElementById(id);
+    if (cb) {
+      cb.checked = total > 0 && n >= total;
+      cb.indeterminate = n > 0 && n < total;
+    }
+  });
+}
+
+function exportSelected() {
+  const ids = Array.from(AppState.selectedLeadIds);
+  if (ids.length === 0) { showToast('Chưa chọn đơn nào', 'warn'); return; }
+  
+  const sel = document.getElementById('orders-shipping-sel');
+  const pkgCode = sel ? sel.value : null;
+  doExportExcel(ids, AppState.activeBrand, pkgCode);
+}
+
+// ============================================================
+// SLIDE-OVER + SWIPE CLOSE
+// ============================================================
+function openSlideOver(leadId) {
+  const overlay = document.getElementById('slide-over-overlay');
+  const panel   = document.getElementById('slide-over');
+  overlay.classList.remove('hidden');
+  panel.classList.remove('hidden');
+  requestAnimationFrame(() => panel.classList.add('open'));
+
+  AppState.selectedLead = leadId;
+  document.getElementById('so-body').innerHTML   = '<div class="text-center py-10"><span class="spinner spinner-dark"></span></div>';
+  document.getElementById('so-name').textContent = 'Dang tai...';
+  document.getElementById('so-status-badge').innerHTML = '';
+  document.getElementById('so-footer').innerHTML = '';
+
+  callGAS('getLeadById', leadId, {
+    onSuccess(r) { renderSlideOver(r.data.lead); },
+    onError(e) {
+      document.getElementById('so-body').innerHTML =
+        `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>${escHtml(e)}</span></div>`;
+      reIcons();
+    }
+  });
+}
+
+function closeSlideOver() {
+  const panel = document.getElementById('slide-over');
+  panel.classList.remove('open');
+  setTimeout(() => {
+    panel.classList.add('hidden');
+    document.getElementById('slide-over-overlay').classList.add('hidden');
+  }, 200);
+}
+
+// Swipe to close (03-ui-ux-rules.md)
+function initSwipeToClose(panel) {
+  let startY = 0;
+  panel.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+  panel.addEventListener('touchend', e => {
+    if (e.changedTouches[0].clientY - startY > 80) closeSlideOver();
+  }, { passive: true });
+}
+initSwipeToClose(document.getElementById('slide-over'));
+
+function renderSlideOver(lead) {
+  const status    = lead['_Status']    || 'NEW';
+  const name      = lead['Người mua']  || '';
+  const phone     = lead['Điện thoại'] || '';
+  const sku       = lead['_sku']       || '';
+  const modelCode = lead['_modelCode'] || '';
+  const qty       = lead['_qty']       || 1;
+  const qtyFree   = lead['_qtyFree']   || 0;
+  const cod       = lead['_cod']       || '';
+  const skuNote   = lead['_skuNote']   || '';
+  const address   = lead['Địa chỉ giao hàng'] || '';
+  const district  = lead['_district']  || '';
+  const province  = lead['_province']  || '';
+  const ward      = lead['_ward']      || '';
+  const conf      = lead['_addressConfidence'] || 'NONE';
+  const packNote  = lead['_PackingNote'] || '';
+
+  document.getElementById('so-name').textContent       = name;
+  document.getElementById('so-status-badge').innerHTML = statusBadgeHtml(status);
+
+  const hasColorWarn = !sku && modelCode;
+  const confIcon = { HIGH:'check-circle', MEDIUM:'alert-triangle', LOW:'alert-triangle', NONE:'help-circle' }[conf] || 'help-circle';
+  const confColor = { HIGH:'var(--s-done)', MEDIUM:'var(--warning)', LOW:'var(--s-call2)', NONE:'var(--text-dis)' }[conf];
+
+  document.getElementById('so-body').innerHTML = `
+    <div class="so-section">
+      <div class="so-section-title">San pham</div>
+      ${modelCode ? `<div class="so-field"><div class="so-field-label">Model</div><div class="so-field-value">${escHtml(modelCode)}</div></div>` : ''}
+      ${hasColorWarn ? `
+        <div class="so-field">
+          <label class="oms-label" for="so-color-select">Màu <span  class="text-danger">*</span></label>
+          <select id="so-color-select" class="oms-input g-style-52"  onchange="autoSaveColor()">
+            <option value="">Chọn màu...</option>
+            <option value="OR">Cam (OR)</option>
+            <option value="BL">Xanh (BL)</option>
+            <option value="BK">Đen trơn (BK)</option>
+            <option value="MB">Đen nhám (MB)</option>
+            <option value="NV">Xanh Navy (NV)</option>
+            <option value="BR">Nâu (BR)</option>
+            <option value="GY">Xám (GY)</option>
+            <option value="CR">Cá sấu (CR)</option>
+          </select>
+          <div id="so-color-warn" class="warn-inline mt-1"><i data-lucide="alert-triangle"></i> Thieu mau — chon mau de chot don</div>
+        </div>` : ''}
+      <div class="so-field"><div class="so-field-label">SKU</div><div class="so-field-value">${escHtml(sku || '(chưa xác định)')}</div></div>
+      <div class="so-field">
+        <label class="oms-label" for="so-qty">Số lượng</label>
+        <div class="flex items-center gap-3">
+          <input id="so-qty" type="number" class="oms-input g-style-9" value="${escHtml(String(qty))}" min="1" >
+          ${qtyFree > 0 ? `<span  class="fs-12 tc-sec">${escHtml(skuNote)}</span>` : ''}
+        </div>
+      </div>
+      <div class="so-field">
+        <label class="oms-label" for="so-cod">Thu hộ (COD)</label>
+        <div class="flex items-center gap-3">
+          <input id="so-cod" type="number" class="oms-input g-style-53" value="${escHtml(String(cod))}"  onchange="autoSaveCod()">
+          <span  class="fs-12 tc-sec">VND</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="so-section">
+      <div class="so-section-title">Địa chỉ</div>
+      <div class="so-field">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="so-field-label g-style-54" >Địa chỉ giao</div>
+          <button class="btn-secondary btn-sm g-style-55" id="btn-parse-addr" onclick="parseAddressFromInput()" >
+            <i data-lucide="scan-search"  class="icon-11"></i> Tach dia chi
+          </button>
+        </div>
+        <textarea id="so-address" class="oms-input g-style-56" rows="2" >${escHtml(address)}</textarea>
+        <div id="so-parse-feedback"  class="g-style-57"></div>
+      </div>
+      <div class="so-addr-edit">
+        <div>
+          <div class="so-field-label g-style-58" >Tỉnh/TP</div>
+          <select id="so-province" class="loc-select" onchange="onProvinceChange()">
+            <option value="">-- Chon Tinh/TP --</option>
+          </select>
+        </div>
+        <div>
+          <div class="so-field-label g-style-58" >Quận/Huyện</div>
+          <select id="so-district" class="loc-select" onchange="onDistrictChange()" disabled>
+            <option value="">-- Chon Quan/Huyen --</option>
+          </select>
+        </div>
+        <div>
+          <div class="so-field-label g-style-58" >Phường/Xã</div>
+          <select id="so-ward" class="loc-select" onchange="onWardChange()" disabled>
+            <option value="">-- Chon Phuong/Xa --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="so-section">
+      <div class="so-section-title">Override / Ghi chú</div>
+      <div class="so-field">
+        <div class="so-field-label">SĐT</div>
+        <div class="flex items-center gap-2">
+          <span  class="g-style-59">${escHtml(phone)}</span>
+          ${phone ? `<button class="copy-inline-btn" onclick="copyInline(event,'${escHtml(phone)}')" title="Copy SĐT"><i data-lucide="copy"></i></button>` : ''}
+        </div>
+      </div>
+      <div class="so-field">
+        <label class="oms-label" for="so-packing">Ghi chú đóng gói</label>
+        <input id="so-packing" class="oms-input" value="${escHtml(packNote)}" placeholder="Ghi chú thêm...">
+      </div>
+    </div>
+
+    <div id="so-fail-section"  class="so-section hidden">
+      <div class="so-section-title">Lý do thất bại</div>
+      <select id="so-fail-reason" class="oms-input mb-2 g-style-60"  onchange="toggleFailNote()">
+        <option value="">Chọn lý do...</option>
+        <option value="NO_ANSWER">Không bắt máy</option>
+        <option value="NOT_BUY">Khong mua</option>
+        <option value="HIGH_PRICE">Giá cao</option>
+        <option value="WRONG_NUMBER">Sai số điện thoại</option>
+        <option value="OTHER">Khác</option>
+      </select>
+      <div id="so-fail-note-wrap"  class="mb-3 hidden">
+        <label class="oms-label">Ghi chu *</label>
+        <input id="so-fail-note" class="oms-input" placeholder="Mô tả lý do cụ thể...">
+      </div>
+      <button class="btn-danger" onclick="confirmFailed()">
+        <i data-lucide="x-circle"></i> Xac nhan that bai
+      </button>
+    </div>
+
+    <!-- Status Log + _Extra -->
+    <div class="so-section hidden" id="so-log-section" >
+      <div class="so-section-title">Lịch sử trạng thái</div>
+      <div id="so-status-log"  class="fs-12"></div>
+    </div>
+    <details class="so-section hidden"  id="so-extra-section">
+      <summary  class="g-style-61">Du lieu Extra (_Extra)</summary>
+      <pre id="so-extra-json"  class="g-style-62"></pre>
+    </details>
+  `;
+
+  // Status Log
+  const logSec = document.getElementById('so-log-section');
+  const logEl  = document.getElementById('so-status-log');
+  try {
+    const log = JSON.parse(lead['_StatusLog'] || '[]');
+    if (log.length > 0) {
+      logEl.innerHTML = log.map(e =>
+        `<div  class="g-style-63">
+          ${statusBadgeHtml(e.status)}
+          <span  class="tc-sec">${escHtml(e.by || '')}</span>
+          <span  class="g-style-64">${escHtml(e.at || '')}</span>
+        </div>`
+      ).join('');
+      logSec.style.display = 'block';
+    } else { logSec.style.display = 'none'; }
+  } catch(_) { logSec.style.display = 'none'; }
+
+  // _Extra
+  const extraSec = document.getElementById('so-extra-section');
+  const extraEl  = document.getElementById('so-extra-json');
+  try {
+    const extra = JSON.parse(lead['_Extra'] || '{}');
+    if (Object.keys(extra).length > 0) {
+      extraEl.textContent = JSON.stringify(extra, null, 2);
+      extraSec.style.display = 'block';
+    } else { extraSec.style.display = 'none'; }
+  } catch(_) { extraSec.style.display = 'none'; }
+
+  // Footer buttons
+  const TRANS = {
+    'NEW':    ['CALL_1'],
+    'CALL_1': ['CALL_2','CONFIRMED','FAILED'],
+    'CALL_2': ['CALL_3','CONFIRMED','FAILED'],
+    'CALL_3': ['CONFIRMED','FAILED'],
+    'CONFIRMED':[], 'FAILED':[]
+  };
+  const allowed = TRANS[status] || [];
+  let ftHtml = '';
+  if (allowed.includes('CALL_1'))    ftHtml += `<button class="btn-secondary" onclick="updateStatus('CALL_1')"><i data-lucide="phone"></i> Goi L1</button>`;
+  if (allowed.includes('CALL_2'))    ftHtml += `<button class="btn-secondary" onclick="updateStatus('CALL_2')"><i data-lucide="phone"></i> Goi L2</button>`;
+  if (allowed.includes('CALL_3'))    ftHtml += `<button class="btn-secondary" onclick="updateStatus('CALL_3')"><i data-lucide="phone"></i> Goi L3</button>`;
+  if (allowed.includes('FAILED'))    ftHtml += `<button class="btn-secondary" onclick="toggleFailSection()"><i data-lucide="x-circle"></i> That bai</button>`;
+  if (allowed.includes('CONFIRMED')) ftHtml += `<button class="btn-primary g-style-24" onclick="confirmChot()" ><i data-lucide="check-circle"></i> Chốt đơn</button>`;
+  document.getElementById('so-footer').innerHTML = ftHtml;
+  reIcons();
+  // Load location list first, then auto-parse address
+  ensureLocationData(() => autoParseAddress());
+}
+
+// ============================================================
+// LOCATION CASCADE DROPDOWNS
+// ============================================================
+const LocationCache = { data: null, loading: false, callbacks: [] };
+
+function ensureLocationData(cb) {
+  if (LocationCache.data) { cb(LocationCache.data); return; }
+  LocationCache.callbacks.push(cb);
+  if (LocationCache.loading) return;
+  LocationCache.loading = true;
+  callGAS('getLocationList', {}, {
+    onSuccess(r) {
+      LocationCache.data = r.data;
+      LocationCache.loading = false;
+      LocationCache.callbacks.forEach(fn => fn(r.data));
+      LocationCache.callbacks = [];
+    },
+    onError(e) {
+      LocationCache.loading = false;
+      LocationCache.callbacks = [];
+      showToast('Loi tai danh sach dia chi: ' + e, 'error');
+    }
+  });
+}
+
+function buildOptions(sel, items, valKey, nameKey, selectedVal) {
+  const current = selectedVal || sel.value;
+  sel.innerHTML = '<option value="">-- Chon --</option>';
+  items.forEach(it => {
+    const opt = document.createElement('option');
+    opt.value = it[valKey];
+    opt.textContent = it[nameKey];
+    if (it[valKey] === current || it[nameKey] === current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.disabled = items.length === 0;
+}
+
+function initAddressDropdowns(currentProvince, currentDistrict, currentWard) {
+  const selP = document.getElementById('so-province');
+  const selD = document.getElementById('so-district');
+  const selW = document.getElementById('so-ward');
+  if (!selP) return;
+
+  ensureLocationData(loc => {
+    buildOptions(selP, loc.provinces, 'name', 'name', currentProvince);
+    const pName = selP.options[selP.selectedIndex]?.value;
+    const p = pName ? loc.provinces.find(p2 => p2.name === pName) : null;
+
+    const dList = p
+      ? loc.districts.filter(d => d.provinceCode === p.code)
+      : [];
+    buildOptions(selD, dList, 'name', 'name', currentDistrict);
+    selD.disabled = dList.length === 0;
+
+    const dName = selD.options[selD.selectedIndex]?.value;
+    const d = dName && p
+      ? loc.districts.find(d2 => d2.name === dName && d2.provinceCode === p.code)
+      : null;
+    const wList = d
+      ? loc.wards.filter(w => w.districtCode === d.code)
+      : [];
+    buildOptions(selW, wList, 'name', 'name', currentWard);
+    selW.disabled = wList.length === 0;
+  });
+}
+
+function onProvinceChange() {
+  const selP = document.getElementById('so-province');
+  const selD = document.getElementById('so-district');
+  const selW = document.getElementById('so-ward');
+  const pName = selP.value;
+  ensureLocationData(loc => {
+    const province = loc.provinces.find(p => p.name === pName);
+    const dList = province ? loc.districts.filter(d => d.provinceCode === province.code) : [];
+    buildOptions(selD, dList, 'name', 'name', '');
+    selD.disabled = dList.length === 0;
+    buildOptions(selW, [], 'name', 'name', '');
+    selW.disabled = true;
+  });
+  autoSaveAddress();
+}
+
+function onDistrictChange() {
+  const selP = document.getElementById('so-province');
+  const selD = document.getElementById('so-district');
+  const selW = document.getElementById('so-ward');
+  const pName = selP.value;
+  const dName = selD.value;
+  ensureLocationData(loc => {
+    const province = loc.provinces.find(p => p.name === pName);
+    const district = (province && dName) ? loc.districts.find(d => d.name === dName && d.provinceCode === province.code) : null;
+    const wList = district ? loc.wards.filter(w => w.districtCode === district.code) : [];
+    buildOptions(selW, wList, 'name', 'name', '');
+    selW.disabled = wList.length === 0;
+  });
+  autoSaveAddress();
+}
+
+function onWardChange() {
+  autoSaveAddress();
+}
+
+function autoSaveAddress() {
+  const leadId   = AppState.selectedLead;
+  const province = document.getElementById('so-province')?.value || '';
+  const district = document.getElementById('so-district')?.value || '';
+  const ward     = document.getElementById('so-ward')?.value || '';
+  const address  = document.getElementById('so-address')?.value || '';
+  if (!leadId || !province) return;
+  callGAS('updateLeadData', { leadId, province, district, ward, address }, {
+    onSuccess() { showToast('Đã lưu địa chỉ', 'success'); },
+    onError(e)  { showToast('Lỗi lưu: ' + e, 'error'); }
+  });
+}
+
+function autoSaveCod() {
+  const codInput = document.getElementById('so-cod');
+  if (!codInput || !AppState.selectedLead) return;
+  const newCod = codInput.value;
+  callGAS('updateLeadData', { leadId: AppState.selectedLead, _cod: newCod }, {
+    onSuccess() { showToast('Đã lưu Thu hộ (COD)', 'success'); loadLeads(AppState.currentPage); },
+    onError(e)  { showToast('Lỗi lưu COD: ' + e, 'error'); }
+  });
+}
+
+/**
+ * Auto-parse: called on slide-over open.
+ * Silently fills dropdowns, no error toast.
+ */
+function autoParseAddress() {
+  const raw = (document.getElementById('so-address')?.value || '').trim();
+  const fb  = document.getElementById('so-parse-feedback');
+  if (!raw) { fb.style.display = 'none'; return; }
+
+  callGAS('parseAddressGAS', raw, {
+    onSuccess(r) {
+      const d = r.data;
+      if (!d) return;
+      const conf = d.confidence || 'NONE';
+      // Fill dropdowns with parsed result
+      initAddressDropdowns(d.province || '', d.district || '', d.ward || '');
+      // Show confidence indicator
+      showParseFeedback(conf, d.warnings || []);
+    },
+    onError() { /* silent on auto-parse */ }
+  });
+}
+
+/**
+ * Manual parse: user clicks "Tách địa chỉ" after editing.
+ * Shows clear errors if address doesn't match.
+ */
+function parseAddressFromInput() {
+  const raw = (document.getElementById('so-address')?.value || '').trim();
+  if (!raw) { showToast('Nhập địa chỉ trước', 'warn'); return; }
+  const btn = document.getElementById('btn-parse-addr');
+  const fb  = document.getElementById('so-parse-feedback');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner icon-11" ></span> Dang tach...';
+  callGAS('parseAddressGAS', raw, {
+    onSuccess(r) {
+      const d = r.data;
+      if (!d) {
+        fb.style.display = 'block';
+        fb.innerHTML = '<span  class="text-danger">✕ Khong nhan dien duoc dia chi. Kiem tra lai.</span>';
+        return;
+      }
+      const conf = d.confidence || 'NONE';
+
+      if (conf === 'HIGH' || conf === 'MEDIUM') {
+        // Success: fill dropdowns + auto-save
+        initAddressDropdowns(d.province || '', d.district || '', d.ward || '');
+        showParseFeedback(conf, d.warnings || []);
+        setTimeout(() => autoSaveAddress(), 300);
+      } else {
+        // Error: LOW/NONE — show clear error, do NOT fill/save
+        const msgs = d.warnings?.length ? d.warnings.join(', ') : 'Dia chi khong du thong tin tinh/huyen/xa';
+        fb.style.display = 'block';
+        fb.innerHTML = `<span  class="text-danger">✕ Khong the tach dia chi — ${escHtml(msgs)}</span>`;
+        showToast('Dia chi khong khop — vui long kiem tra lai', 'error');
+      }
+    },
+    onError(e) { showToast('Lỗi tách: ' + e, 'error'); },
+    onFinally() {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="scan-search"  class="icon-11"></i> Tách địa chỉ';
+      reIcons();
+    }
+  });
+}
+
+function showParseFeedback(conf, warnings) {
+  const fb = document.getElementById('so-parse-feedback');
+  if (!fb) return;
+  const confLabel = {HIGH:'Độ chính xác cao',MEDIUM:'Trung bình',LOW:'Thấp',NONE:'Khong nhan dien'}[conf];
+  const confColor = {HIGH:'var(--s-done)',MEDIUM:'var(--warning)',LOW:'var(--s-call2)',NONE:'var(--text-dis)'}[conf];
+  fb.style.display = 'block';
+  fb.innerHTML = `<span style="color:${confColor}">● ${confLabel}</span>`
+    + (warnings.length ? ` — <span  class="tc-sec">${warnings.join(', ')}</span>` : '');
+}
+
+function copyInline(e, text) {
+  e.stopPropagation();
+  doCopyUI(e.currentTarget, text);
+}
+
+function confirmChot() {
+  const name = AppState.selectedLead ? document.getElementById('so-name').textContent : 'đơn này';
+  confirmAction(`Xac nhan CHOT DON cho "${name}"?`, () => updateStatus('CONFIRMED'));
+}
+
+function toggleFailSection() {
+  const s = document.getElementById('so-fail-section');
+  s.style.display = s.style.display === 'none' ? 'block' : 'none';
+}
+function toggleFailNote() {
+  const r = document.getElementById('so-fail-reason').value;
+  document.getElementById('so-fail-note-wrap').style.display = r === 'OTHER' ? 'block' : 'none';
+}
+function confirmFailed() {
+  const reason = document.getElementById('so-fail-reason').value;
+  const note   = (document.getElementById('so-fail-note') || {}).value || '';
+  if (!reason) { showToast('Chọn lý do thất bại', 'warn'); return; }
+  if (reason === 'OTHER' && !note.trim()) { showToast('Nhap ghi chu cho ly do Khac', 'warn'); return; }
+  updateStatus('FAILED', { failReason: reason, failNote: note });
+}
+
+function autoSaveColor() {
+  const colorCode = document.getElementById('so-color-select').value;
+  if (!colorCode) return;
+  const warn = document.getElementById('so-color-warn');
+  if (warn) warn.style.display = 'none';
+  callGAS('updateLeadData', { leadId: AppState.selectedLead, colorCode }, {
+    onSuccess(r) {
+      if (r.data && r.data.sku) {
+        const fields = document.querySelectorAll('.so-field-value');
+        for (let el of fields) {
+          if (el.textContent === '(chưa xác định)') {
+            el.textContent = r.data.sku;
+            break;
+          }
+        }
+      }
+    },
+    onError(e) { showToast('Lỗi lưu màu: ' + e, 'error'); }
+  });
+}
+
+function updateStatus(newStatus, extra = {}) {
+  const leadId      = AppState.selectedLead;
+  const colorCode   = (document.getElementById('so-color-select') || {}).value || '';
+  const qty         = document.getElementById('so-qty') ? Number(document.getElementById('so-qty').value) : null;
+  const packingNote = (document.getElementById('so-packing') || {}).value || '';
+
+  callGAS('updateLeadStatus', { leadId, status: newStatus, colorCode, qty, packingNote, ...extra }, {
+    onSuccess(r) {
+      showToast(`${r.data.newStatus}`, 'success');
+      closeSlideOver();
+      loadLeads(AppState.currentPage);
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+// ============================================================
+// ORDERS
+// ============================================================
+function loadOrders(page = 1) {
+  page = (typeof page === 'number' && !isNaN(page)) ? Math.max(1, page) : (AppState.ordersCurrentPage || 1);
+  callGAS('getLeadsPage', { brandCode: AppState.activeBrand || null, status: 'CONFIRMED', page, pageSize: AppState.ordersPageSize }, {
+    onSuccess(r) {
+      const d = r.data || { data: [], total: 0, page: 1 };
+      AppState.ordersCurrentPage = d.page;
+      renderOrdersTable(d.data, d.total, d.page);
+    },
+    onError(e)   { showToast('Loi tai đơn: ' + e, 'error'); }
+  });
+}
+
+function renderOrdersTable(leads, total = 0, page = 1) {
+  AppState.selectedOrderIds.clear();
+  updateOrdersExportBtn();
+  
+  const ps = AppState.ordersPageSize, start = (page-1)*ps+1, end = Math.min(page*ps, total);
+  const infoEl = document.getElementById('orders-pg-info');
+  if (infoEl) infoEl.textContent = total > 0 ? `${start}-${end} / ${total}` : 'Khong co du lieu';
+  const prevBtn = document.getElementById('orders-pg-prev');
+  if (prevBtn) prevBtn.disabled = page <= 1;
+  const nextBtn = document.getElementById('orders-pg-next');
+  if (nextBtn) nextBtn.disabled = end >= total;
+
+  const tbody = document.getElementById('orders-tbody');
+  if (!leads || leads.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-10 tc-dis" >Khong co don CONFIRMED</td></tr>';
+    return;
+  }
+  tbody.innerHTML = leads.map(l => {
+    const id  = l['_ID'] || '';
+    const exp = l['_Exported'] || '';
+    return `<tr data-order-id="${escHtml(id)}" ${exp ? '' : ''} class="g-style-65">
+      <td><input type="checkbox" class="order-check" value="${escHtml(id)}" onchange="toggleOrderCheck('${escHtml(id)}',this.checked)"></td>
+      <td data-label="Khach hang">
+        <div  class="fw-500">${escHtml(l['Người mua']||'')}</div>
+        <div  class="fs-12 tc-sec">${escHtml(l['Điện thoại']||'')}</div>
+      </td>
+      <td data-label="SKU">${escHtml(l['_sku']||'')}</td>
+      <td data-label="Qty">${escHtml(String(l['_qty']||''))}</td>
+      <td data-label="Thu hộ">${fmtVND(l['_cod'])}</td>
+      <td data-label="Địa chỉ"  title="${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', '))}" class="fs-12">${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', ')||'—')}</td>
+      <td data-label="Import lúc"  class="fs-12 tc-sec">${escHtml(l['_ImportedAt']||'')}</td>
+      <td data-label="Export">
+        ${exp ? `<span class="status-badge" data-status="CONFIRMED">${escHtml(exp)}</span>` : '<span  class="tc-dis">—</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleOrderCheck(id, checked) {
+  if (checked) AppState.selectedOrderIds.add(id);
+  else AppState.selectedOrderIds.delete(id);
+  updateOrdersExportBtn();
+}
+function toggleOrdersAll() {
+  const checked = document.getElementById('orders-check-all').checked;
+  document.querySelectorAll('.order-check').forEach(cb => {
+    cb.checked = checked;
+    if (checked) AppState.selectedOrderIds.add(cb.value);
+    else AppState.selectedOrderIds.delete(cb.value);
+  });
+  updateOrdersExportBtn();
+}
+function updateOrdersExportBtn() {
+  const n = AppState.selectedOrderIds.size;
+  document.getElementById('btn-export-orders').disabled = n === 0;
+  document.getElementById('orders-sel-count').textContent = n;
+}
+function exportOrdersConfirmed() {
+  const sel = document.getElementById('orders-shipping-sel');
+  const pkgCode = sel ? sel.value : null;
+  if (!pkgCode) {
+    showToast('Vui lòng chọn Mã Gói Vận Chuyển', 'warning');
+    return;
+  }
+  doExportExcel(Array.from(AppState.selectedOrderIds), AppState.activeBrand, pkgCode);
+}
+function doExportExcel(leadIds, brandCode, shippingPackageCode) {
+  if (!leadIds.length) return;
+  showToast('Đang tạo file Excel...', 'info', 2000);
+  callGAS('exportOrders', { leadIds, brandCode, shippingPackageCode }, {
+    onSuccess(r) {
+      const { excelData, filename, count } = r.data;
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(excelData);
+      XLSX.utils.book_append_sheet(wb, ws, "Đơn Xuất");
+      
+      const wsVersion = XLSX.utils.aoa_to_sheet([["Phiên bản", "Loại"], ["1", "VN"]]);
+      XLSX.utils.book_append_sheet(wb, wsVersion, "Phiên bản");
+      
+      XLSX.writeFile(wb, filename);
+      showToast(`Exported ${count} đơn: ${filename}`, 'success', 5000);
+      loadOrders();
+    },
+    onError(e) { showToast('Lỗi export: ' + e, 'error'); }
+  });
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderCurrentSheetCard(name, url, mode) {
+  const modeBadge = mode === 'direct' 
+    ? '<span class="status-badge g-style-66" >Direct</span>' 
+    : '<span class="status-badge g-style-67" >Clone</span>';
+  document.getElementById('current-sheet-name').textContent = name;
+  document.getElementById('current-sheet-link').href = url || '#';
+  document.getElementById('current-sheet-badge').innerHTML = modeBadge;
+  document.getElementById('current-sheet-card').style.display = 'block';
+  reIcons();
+}
+
+function switchSheetTab(mode) {
+  const isDirect = mode === 'direct';
+  document.getElementById('tab-direct').classList.toggle('active', isDirect);
+  document.getElementById('tab-clone').classList.toggle('active', !isDirect);
+  document.getElementById('panel-direct').style.display = isDirect ? 'block' : 'none';
+  document.getElementById('panel-clone').style.display  = isDirect ? 'none'  : 'block';
+}
+
+function loadSettings() {
+  callGAS('getSettings', null, {
+    onSuccess(r) {
+      const d = r.data || {};
+      if (d.spreadsheetName) {
+        renderCurrentSheetCard(d.spreadsheetName, d.spreadsheetUrl, d.sheetMode);
+        if (d.sheetMode) switchSheetTab(d.sheetMode);
+      }
+      if (d.userRole) {
+        const uel = document.getElementById('topbar-user');
+        if (uel) uel.textContent = d.userRole;
+      }
+    }
+  });
+
+  callGAS('getBrands', null, {
+    onSuccess(r) {
+      const brands = r.data || [];
+      const el = document.getElementById('brands-list');
+      if (el) {
+        if (!brands.length) { el.textContent = 'Chưa có brands nào'; }
+        else {
+          el.innerHTML = brands.map(b =>
+            `<div class="flex items-center gap-2 py-2 g-style-17" >
+              <i data-lucide="tag"  class="g-style-68"></i>
+              <strong>${escHtml(b.brandCode)}</strong>
+              <span  class="tc-sec">${escHtml(b.brandName)}</span>
+              <span class="ml-auto text-xs tc-dis" >Kho: ${escHtml(b.maKho)}</span>
+            </div>`
+          ).join('');
+        }
+      }
+
+      // Update selects — keep "Tat ca Brand" option
+      const allOpt = '<sl-option value="">Tat ca Brand</sl-option>';
+      const optHtml = allOpt + brands.map(b => `<sl-option value="${escHtml(b.brandCode)}">${escHtml(b.brandName)}</sl-option>`).join('');
+      const bSel = document.getElementById('brand-select');
+      const iSel = document.getElementById('import-brand');
+      if (bSel) bSel.innerHTML = optHtml;
+      if (iSel) iSel.innerHTML = optHtml;
+      reIcons();
+    }
+  });
+}
+
+function doDirectConnect() {
+  const url = document.getElementById('direct-url-input').value.trim();
+  if (!url) { showToast('Nhập Sheet ID hoặc URL', 'warn'); return; }
+  const btn = document.getElementById('btn-direct-connect');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Đang kết nối...';
+
+  // Hien thi loading cho sheets init
+  document.getElementById('sheets-init-result').style.display = 'none';
+
+  callGAS('setupDirectSheet', url, {
+    onSuccess(r) {
+      const d = r.data;
+      renderCurrentSheetCard(d.name, d.url, 'direct');
+      document.getElementById('direct-url-input').value = '';
+      if (d.sheetsInitialized) renderSheetsInitResult(d.sheetsInitialized);
+      showToast('Ket noi va khoi tao thanh cong', 'success');
+      reIcons();
+      loadSettings(); // refresh brands list
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); },
+    onFinally() {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="plug"></i> Ket noi';
+      reIcons();
+    }
+  });
+}
+
+function doCloneConnect() {
+  const url = document.getElementById('clone-url-input').value.trim();
+  if (!url) { showToast('Nhập URL Sheet mẫu', 'warn'); return; }
+  const btn = document.getElementById('btn-clone-connect');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Đang clone...';
+
+  document.getElementById('sheets-init-result').style.display = 'none';
+
+  callGAS('setupWorkingSheet', url, {
+    onSuccess(r) {
+      const d = r.data;
+      renderCurrentSheetCard(d.name, d.url, 'clone');
+      document.getElementById('clone-url-input').value = '';
+      if (d.sheetsInitialized) renderSheetsInitResult(d.sheetsInitialized);
+      showToast('Clone va khoi tao thanh cong', 'success');
+      reIcons();
+      loadSettings(); // refresh brands list
+    },
+    onError(e) { showToast('Lỗi clone: ' + e, 'error'); },
+    onFinally() {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="copy"></i> Clone';
+      reIcons();
+    }
+  });
+}
+
+/**
+ * Hien thi kết quả khởi tạo 6 sheets
+ * @param {Array} sheets [{name, status, rows}]
+ */
+function renderSheetsInitResult(sheets) {
+  if (!sheets || !sheets.length) return;
+  const iconMap = { created: 'plus-circle', reset: 'refresh-cw' };
+  const colorMap = { created: 'var(--s-done)', reset: 'var(--accent)' };
+  const labelMap = { created: 'Tạo mới', reset: 'Đã reset' };
+
+  document.getElementById('sheets-init-list').innerHTML = sheets.map(s => {
+    const icon  = iconMap[s.status]  || 'check-circle';
+    const color = colorMap[s.status] || 'var(--text-sec)';
+    const label = labelMap[s.status] || s.status;
+    const seedInfo = s.rows > 0 ? ` (+${s.rows} rows seed)` : '';
+    return `<div class="flex items-center gap-2 py-1">
+      <i data-lucide="${icon}" class="icon-14 shrink-0" style="color:${color}"></i>
+      <span  class="g-style-69">${escHtml(s.name)}</span>
+      <span class="ml-auto text-xs" style="color:${color}">${escHtml(label)}${escHtml(seedInfo)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('sheets-init-result').style.display = 'block';
+  reIcons();
+}
+
+// ============================================================
+// SORT LEADS
+// ============================================================
+AppState.sortBy  = '_ImportedAt';
+AppState.sortDir = 'desc';
+
+function setSortLeads(col) {
+  if (AppState.sortBy === col) {
+    AppState.sortDir = AppState.sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    AppState.sortBy  = col;
+    AppState.sortDir = 'desc';
+  }
+  document.querySelectorAll('.sort-icon').forEach(el => {
+    el.textContent = '';
+  });
+  const icon = document.querySelector(`.sort-icon[data-col="${CSS.escape(col)}"]`);
+  if (icon) icon.textContent = AppState.sortDir === 'asc' ? ' ↑' : ' ↓';
+  loadLeads(1);
+}
+
+// loadLeads — single authoritative definition with sort support
+const RELOAD_LIMIT_MS = 3 * 60 * 1000; // 3 minutes
+let _lastReloadTime = 0;
+
+function loadLeads(page) {
+  const now = Date.now();
+  if (page === AppState.currentPage && now - _lastReloadTime < RELOAD_LIMIT_MS && _lastReloadTime > 0) {
+    const remaining = Math.ceil((RELOAD_LIMIT_MS - (now - _lastReloadTime)) / 1000);
+    const mins = Math.floor(remaining / 60), secs = remaining % 60;
+    showToast(`Vui lòng đợi ${mins}:${String(secs).padStart(2,'0')} trước khi tải lại`, 'warn');
+    return;
+  }
+  _lastReloadTime = now;
+  page = (typeof page === 'number' && !isNaN(page)) ? Math.max(1, page) : (AppState.currentPage || 1);
+  const brandCode = AppState.activeBrand;
+  const status    = getLeadsStatusFilter();
+  const search    = document.getElementById('leads-search').value;
+  callGAS('getLeadsPage', { brandCode: brandCode || null, status, search, page, pageSize: AppState.leadsPageSize, sortBy: AppState.sortBy, sortDir: AppState.sortDir }, {
+    onSuccess(r) {
+      const d = r.data || { data: [], headers: [], total: 0, page: 1 };
+      AppState.leads        = d.data;
+      AppState.leadsHeaders = d.headers || [];
+      AppState.totalLeads   = d.total;
+      AppState.currentPage  = d.page;
+      renderLeadsTable(d.data, d.total, d.page);
+    },
+    onError(e) { showToast('Loi tai leads: ' + e, 'error'); }
+  });
+}
+
+// renderSlideOver — single definition (Status Log + _Extra integrated above)
+
+// ============================================================
+// SETTINGS — 5 TAB SWITCHER
+// ============================================================
+const SETTING_PANELS = ['connection','brands','profiles','products','sources','shipping'];
+function switchSettingsTab(tab) {
+  SETTING_PANELS.forEach(t => {
+    const btn   = document.getElementById('stab-' + t);
+    const panel = document.getElementById('spanel-' + t);
+    if (btn)   btn.classList.toggle('active', t === tab);
+    if (panel) panel.style.display = t === tab ? 'block' : 'none';
+  });
+  if (tab === 'brands')   loadBrandsTable();
+  if (tab === 'products') initProductsTab();
+  if (tab === 'sources')  { loadSourcesList(); checkTriggerStatus(); }
+  if (tab === 'shipping') loadShippingTable();
+}
+
+// ============================================================
+// BRANDS TAB
+// ============================================================
+function loadBrandsTable() {
+  callGAS('getBrands', true, {
+    onSuccess(r) {
+      const brands = r.data || [];
+      const tbody  = document.getElementById('brands-table-body');
+      if (!brands.length) { tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 tc-dis" >Chưa có brand</td></tr>'; return; }
+      window._brandsData = brands; // l\u01b0u t\u1ea1m \u0111\u1ec3 onclick truy xu\u1ea5t
+      tbody.innerHTML = brands.map((b, idx) => `
+        <tr>
+          <td><strong>${escHtml(b.brandCode)}</strong></td>
+          <td>${escHtml(b.brandName)}</td>
+          <td>${escHtml(b.maKho)}</td>
+          <td  class="fs-11">${escHtml(b.partnerCode)}</td>
+          <td>${escHtml(b.bizType)}</td>
+          <td>${b.active ? '<span class="status-badge" data-status="CONFIRMED">Active</span>' : '<span class="status-badge" data-status="FAILED">Inactive</span>'}</td>
+          <td  class="g-style-70">
+            <button class="btn-secondary btn-sm" title="Cấu hình nguồn" onclick="openAddSourceShortcut('${escHtml(b.brandCode)}')">
+              <i data-lucide="link"  class="icon-14"></i> Cấu hình nguồn
+            </button>
+            <button class="btn-secondary btn-sm" title="Sửa" onclick="openEditBrandDialog(${idx})">
+              <i data-lucide="edit"  class="icon-14"></i>
+            </button>
+            <button class="btn-secondary btn-sm" title="${b.active ? 'Tắt' : 'Bật'}" onclick="doToggleBrand('${escHtml(b.brandCode)}','${b.active}')">
+              ${b.active ? '<i data-lucide="power-off"  class="icon-14"></i>' : '<i data-lucide="power"  class="icon-14"></i>'}
+            </button>
+          </td>
+        </tr>`).join('');
+      reIcons();
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+let _editBrandCode = null;
+
+function populateBrandShippingSelect(defaultValue) {
+  const sel = document.getElementById('dlg-brand-shipping');
+  const pkgs = window._globalShippingPkgs || [];
+  sel.innerHTML = pkgs.map(p => `<sl-option value="${escHtml(p.code)}">${escHtml(p.code)} - ${escHtml(p.name)}</sl-option>`).join('');
+  if (pkgs.length > 0) {
+    // Nếu defaultValue không tồn tại trong danh sách thì chọn mặc định phần tử đầu tiên
+    const hasValue = pkgs.some(p => p.code === defaultValue);
+    sel.value = hasValue ? defaultValue : pkgs[0].code;
+  } else {
+    sel.value = defaultValue || 'STD';
+  }
+}
+
+function openAddBrandDialog() {
+  _editBrandCode = null;
+  const dlg = document.getElementById('dlg-brand');
+  dlg.label = 'Them Brand';
+  document.getElementById('dlg-brand-code').value = '';
+  document.getElementById('dlg-brand-code').disabled = false;
+  document.getElementById('dlg-brand-name').value = '';
+  document.getElementById('dlg-brand-makho').value = 'KQ7';
+  document.getElementById('dlg-brand-biztype').value = 'B2C';
+  populateBrandShippingSelect('STD');
+  document.getElementById('dlg-brand-priority').value = '1';
+  document.getElementById('dlg-brand-pickupwh').value = 'YES';
+  document.getElementById('dlg-brand-payer').value = '1';
+  dlg.show();
+}
+
+function openEditBrandDialog(idx) {
+  const b = window._brandsData[idx];
+  if (!b) return;
+  _editBrandCode = b.brandCode;
+  const dlg = document.getElementById('dlg-brand');
+  dlg.label = 'Sua Brand';
+  document.getElementById('dlg-brand-code').value = b.brandCode;
+  document.getElementById('dlg-brand-code').disabled = true;
+  document.getElementById('dlg-brand-name').value = b.brandName;
+  document.getElementById('dlg-brand-makho').value = b.maKho || '';
+  document.getElementById('dlg-brand-biztype').value = b.bizType;
+  
+  const d = b.orDefaults || {};
+  populateBrandShippingSelect(d.shippingPackage || 'STD');
+  document.getElementById('dlg-brand-priority').value = d.priority || '1';
+  document.getElementById('dlg-brand-pickupwh').value = d.pickupAtWH || 'YES';
+  document.getElementById('dlg-brand-payer').value = d.payerCode || '1';
+  
+  dlg.show();
+}
+
+function saveBrandDialog() {
+  const code   = document.getElementById('dlg-brand-code').value.trim().toUpperCase();
+  const name   = document.getElementById('dlg-brand-name').value.trim();
+  const maKho  = document.getElementById('dlg-brand-makho').value.trim();
+  const bizType       = document.getElementById('dlg-brand-biztype').value;
+  const shippingPkg   = document.getElementById('dlg-brand-shipping').value.trim();
+  const priority      = document.getElementById('dlg-brand-priority').value;
+  const pickupAtWH    = document.getElementById('dlg-brand-pickupwh').value;
+  const payerCode     = document.getElementById('dlg-brand-payer').value;
+  
+  if (!code) { showToast('Brand Code bắt buộc', 'warning'); return; }
+  if (!name) { showToast('Tên Brand bắt buộc', 'warning'); return; }
+  if (!maKho) { showToast('Mã kho bắt buộc', 'warning'); return; }
+  if (!bizType) { showToast('BizType bắt buộc', 'warning'); return; }
+  if (!shippingPkg) { showToast('Gói vận chuyển bắt buộc', 'warning'); return; }
+  if (!priority) { showToast('Độ ưu tiên bắt buộc', 'warning'); return; }
+  if (!pickupAtWH) { showToast('Lấy tại kho bắt buộc', 'warning'); return; }
+  if (!payerCode) { showToast('Người trả cước bắt buộc', 'warning'); return; }
+
+  const orDefaults = {
+    warehouseCode: maKho || 'KQ7', bizType, orderType: 'Order',
+    requireDoc: 'NO', goodsStatus: 'NEW', pickupAtWH, needPacking: 'YES',
+    shippingPackage: shippingPkg, priority, payerCode, salesChannel: ''
+  };
+
+  const fn = _editBrandCode ? 'updateBrand' : 'addBrand';
+  callGAS(fn, { code, name: name || code, maKho, bizType, orDefaults }, {
+    onSuccess() { 
+      showToast(_editBrandCode ? 'Đã cập nhật' : 'Đã thêm brand', 'success'); 
+      document.getElementById('dlg-brand').hide();
+      loadBrandsTable(); 
+      loadSettingsBrandSelects(); 
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function doToggleBrand(code, isActive) {
+  const msg = isActive === 'true' ? `Disable brand ${code}? Leads cu van giu, chi an khoi Leads view.` : `Enable brand ${code}?`;
+  confirmAction(msg, () => {
+    callGAS('toggleBrand', code, {
+      onSuccess() { showToast('Đã cập nhật', 'success'); loadBrandsTable(); loadSettingsBrandSelects(); },
+      onError(e)  { showToast('Lỗi: ' + e, 'error'); }
+    });
+  });
+}
+
+function loadSettingsBrandSelects(onDone) {
+  callGAS('getBrands', false, {
+    onSuccess(r) {
+      const brands = r.data || [];
+      const allOpt = '<sl-option value="">Tat ca Brand</sl-option>';
+      const opts   = brands.map(b => `<sl-option value="${escHtml(b.brandCode)}">${escHtml(b.brandName)}</sl-option>`).join('');
+      ['brand-select','import-brand'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = allOpt + opts;
+      });
+      ['profile-brand-sel','product-brand-sel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<sl-option value="">Chon Brand...</sl-option>' + opts;
+      });
+      if (typeof onDone === 'function') setTimeout(onDone, 100); // chờ Shoelace render xong
+    }
+  });
+}
+
+// ============================================================
+// PROFILES TAB — Drag-Drop Editor
+// ============================================================
+const TARGET_COL_OPTIONS = [
+  'Người mua','Điện thoại','Địa chỉ giao hàng',
+  '_product_text','_product_type','_colorInput','_sizeInput',
+  '_cod','_qty','_date','_email','_note'
+];
+const TRANSFORM_OPTIONS = ['none','phone_normalize','product_parse','sku_resolve','address_parse'];
+
+// ============================================================
+// AUTO-MAPPING ENGINE — client-side fuzzy match (no GAS call)
+// ============================================================
+const AUTO_MAP_RULES = [
+  { patterns: ['ho ten','ten kh','nguoi mua','ho va ten','ten nguoi','customer','fullname','full name','khach hang','kh '],
+    target: 'Người mua', transform: 'none', required: 'YES', confidence: 'HIGH' },
+  { patterns: ['dien thoai','so dt','sdt','phone','mobile','tel','lien lac','sdt kh','sdt '],
+    target: 'Điện thoại', transform: 'phone_normalize', required: 'YES', confidence: 'HIGH' },
+  { patterns: ['dia chi','address','giao hang','diachi','ship','shipaddr','noi nhan','d c'],
+    target: 'Địa chỉ giao hàng', transform: 'address_parse', required: 'YES', confidence: 'HIGH' },
+  { patterns: ['san pham','product','mat hang','hang hoa','mo ta sp','don hang','sp ','ten sp','ten hang','noi dung don'],
+    target: '_product_text', transform: 'product_parse', required: 'YES', confidence: 'HIGH' },
+  { patterns: ['loai','type','phan loai','danh muc','category'],
+    target: '_product_type', transform: 'none', required: 'NO', confidence: 'MEDIUM' },
+  { patterns: ['mau','color','mau sac','mau sc','colour'],
+    target: '_colorInput', transform: 'none', required: 'NO', confidence: 'HIGH' },
+  { patterns: ['size','kich co','kich thuoc','so do'],
+    target: '_sizeInput', transform: 'none', required: 'NO', confidence: 'MEDIUM' },
+  { patterns: ['cod','thu ho','thanh toan','tien thu','tien cod','cash on'],
+    target: '_cod', transform: 'none', required: 'NO', confidence: 'HIGH' },
+  { patterns: ['so luong','quantity','qty','sl ','so lg'],
+    target: '_qty', transform: 'none', required: 'NO', confidence: 'HIGH' },
+  { patterns: ['ngay','date','ngay dat','ngay tao','created','thoi gian','time'],
+    target: '_date', transform: 'none', required: 'NO', confidence: 'MEDIUM' },
+  { patterns: ['email','mail','e-mail'],
+    target: '_email', transform: 'none', required: 'NO', confidence: 'HIGH' },
+  { patterns: ['ghi chu','note','comment','chu thich','chu y','yeu cau','noi dung kh'],
+    target: '_note', transform: 'none', required: 'NO', confidence: 'MEDIUM' },
+];
+const CONFIDENCE_STYLE = {
+  HIGH:   { color: '#16a34a', bg: '#dcfce7', label: '✓' },
+  MEDIUM: { color: '#d97706', bg: '#fef9c3', label: '≈' },
+  NONE:   { color: '#94a3b8', bg: 'transparent', label: '' },
+};
+
+function _normStr(s) {
+  return (s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function autoMapSuggest(sourceCol) {
+  const norm = _normStr(sourceCol);
+  for (const rule of AUTO_MAP_RULES) {
+    for (const pat of rule.patterns) {
+      if (norm.includes(pat) || (norm.length >= 3 && pat.startsWith(norm.substring(0,3)))) {
+        return { target: rule.target, transform: rule.transform, required: rule.required, confidence: rule.confidence };
+      }
+    }
+  }
+  return null;
+}
+
+function applyAutoMap() {
+  if (!_mappingRows.length) { showToast('Chưa có hàng nào', 'warn'); return; }
+  let updated = 0;
+  _mappingRows = _mappingRows.map(row => {
+    const s = autoMapSuggest(row.sourceColumn);
+    if (s) { updated++; return { ...row, targetColumn: s.target, transform: s.transform, required: s.required, _confidence: s.confidence }; }
+    return { ...row, _confidence: 'NONE' };
+  });
+  renderMappingRows();
+  showToast(`Đề xuất ${updated}/${_mappingRows.length} dòng`, updated > 0 ? 'success' : 'info');
+}
+
+
+
+let _mappingRows = []; // [{sourceColumn, targetColumn, transform, required, defaultValue}]
+let _currentProfileBrand = '';
+let _currentProfileName  = '';
+
+function initProfilesTab() {
+  // Legacy — profiles tab merged into sources
+}
+
+function loadProfilesList(brandOverride) {
+  _currentProfileBrand = brandOverride || _currentProfileBrand;
+  if (!_currentProfileBrand) return;
+}
+
+function loadProfileEditor() {
+  // Legacy — use openInlineMappingEditor instead
+}
+
+/** Open inline mapping editor from Sources table */
+function openInlineMappingEditor(brandCode, profileName) {
+  _currentProfileBrand = brandCode;
+  _currentProfileName = profileName;
+  _profileSourceHeaders = [];
+  
+  const section = document.getElementById('inline-mapping-section');
+  const title = document.getElementById('inline-mapping-title');
+  title.textContent = `Mapping: ${brandCode} / ${profileName}`;
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  
+  callGAS('getMappings', { brandCode, profileName }, {
+    onSuccess(r) {
+      _mappingRows = (r.data || []).map(row => ({
+        sourceColumn: row['Source_Column'] || '',
+        targetColumn: row['Target_Column'] || '',
+        transform:    row['Transform']     || 'none',
+        required:     row['Required']      || 'NO',
+        defaultValue: row['Default']       || ''
+      }));
+      if (!_mappingRows.length) {
+        _mappingRows = [{ sourceColumn: '', targetColumn: 'Ng\u01b0\u1eddi mua', transform: 'none', required: 'YES', defaultValue: '' }];
+        document.getElementById('profile-version-badge').textContent = 'v1 (mới)';
+      } else {
+        const maxVer = Math.max(...(r.data || []).map(r => Number(r['Version']) || 1), 1);
+        document.getElementById('profile-version-badge').textContent = 'v' + maxVer;
+      }
+      renderMappingRows();
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function closeInlineMappingEditor() {
+  document.getElementById('inline-mapping-section').style.display = 'none';
+  _currentProfileName = '';
+  _currentProfileBrand = '';
+}
+
+function renameCurrentProfile() {
+  if (!_currentProfileBrand || !_currentProfileName) return;
+  const newName = prompt('Đổi tên Profile sang:', _currentProfileName);
+  if (!newName || newName.trim() === _currentProfileName) return;
+  
+  callGAS('renameProfile', { brandCode: _currentProfileBrand, oldName: _currentProfileName, newName: newName.trim() }, {
+    onSuccess(r) {
+      showToast(`Đã đổi tên (cập nhật ${r.data.mapUpdated} mapping, ${r.data.srcUpdated} nguồn)`, 'success');
+      _currentProfileName = newName.trim();
+      document.getElementById('inline-mapping-title').textContent = `Mapping: ${_currentProfileBrand} / ${_currentProfileName}`;
+      loadSourcesList();
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function deleteCurrentProfile() {
+  if (!_currentProfileBrand || !_currentProfileName) return;
+  confirmAction(`Ban co chac muon xoa profile "${_currentProfileName}"?\nLuu y: That bai neu co nguon dong bo dang dung.`, () => {
+    callGAS('deleteProfile', { brandCode: _currentProfileBrand, profileName: _currentProfileName }, {
+      onSuccess(r) {
+        showToast(`Đã xóa (${r.data.deleted} dòng mapping)`, 'success');
+        closeInlineMappingEditor();
+        loadSourcesList();
+      },
+      onError(e) { showToast('Loi xoa: ' + e, 'error'); }
+    });
+  });
+}
+
+function renderMappingRows() {
+  const tbody = document.getElementById('mapping-tbody');
+  // Cột nguồn: nếu có headers từ sheet/CSV → dùng dropdown, nếu không → free text
+  const hasHeaders = _profileSourceHeaders.length > 0;
+  tbody.innerHTML = _mappingRows.map((row, i) => {
+    const conf = row._confidence || 'NONE';
+    const cs = CONFIDENCE_STYLE[conf] || CONFIDENCE_STYLE.NONE;
+    const rowBg = conf !== 'NONE' ? `background:${cs.bg}` : '';
+    return `
+    <tr draggable="true" data-idx="${i}" class="mapping-row" style="${rowBg}"
+      ondragstart="dragMappingStart(event,${i})"
+      ondragover="event.preventDefault()"
+      ondrop="dropMapping(event,${i})">
+      <td  class="g-style-71"><i data-lucide="grip-vertical"></i></td>
+      <td  class="g-style-72">
+        ${cs.label ? `<span class="fs-13 fw-700" style="color:${cs.color}" title="${conf === 'HIGH' ? 'Tu dong map chinh xac' : 'Goi y - kiem tra lai'}">${cs.label}</span>` : ''}
+      </td>
+      <td>
+        ${hasHeaders
+          ? `<select class="oms-input g-style-40"  onchange="_mappingRows[${i}].sourceColumn=this.value;_mappingRows[${i}]._confidence='NONE';renderMappingRows()">
+              ${_profileSourceHeaders.map(h => `<option value="${escHtml(h)}" ${row.sourceColumn===h?'selected':''}>${escHtml(h)}</option>`).join('')}
+             </select>`
+          : `<input class="oms-input g-style-40"  value="${escHtml(row.sourceColumn)}" oninput="_mappingRows[${i}].sourceColumn=this.value">`
+        }
+      </td>
+      <td>
+        <select class="oms-input" onchange="_mappingRows[${i}].targetColumn=this.value">
+          ${TARGET_COL_OPTIONS.map(o => `<option value="${escHtml(o)}" ${row.targetColumn===o?'selected':''}>${escHtml(o)}</option>`).join('')}
+          <option value="${escHtml(row.targetColumn)}" ${!TARGET_COL_OPTIONS.includes(row.targetColumn)?'selected':''}>${escHtml(row.targetColumn||'-- custom --')}</option>
+        </select>
+      </td>
+      <td>
+        <select class="oms-input" onchange="_mappingRows[${i}].transform=this.value">
+          ${TRANSFORM_OPTIONS.map(o => `<option value="${o}" ${row.transform===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select class="oms-input g-style-73"  onchange="_mappingRows[${i}].required=this.value">
+          <option value="YES" ${row.required==='YES'?'selected':''}>YES</option>
+          <option value="NO"  ${row.required!=='YES'?'selected':''}>NO</option>
+        </select>
+      </td>
+      <td><input class="oms-input g-style-40"  value="${escHtml(row.defaultValue)}" oninput="_mappingRows[${i}].defaultValue=this.value"></td>
+      <td><button class="btn-secondary btn-sm" onclick="removeMappingRow(${i})"><i data-lucide="trash-2"></i></button></td>
+    </tr>`;
+  }).join('');
+
+  reIcons();
+  // Re-attach drag-drop handlers
+  document.querySelectorAll('.mapping-row').forEach(tr => {
+    tr.addEventListener('dragstart', e => dragMappingStart(e, +tr.dataset.idx));
+    tr.addEventListener('dragover',  e => e.preventDefault());
+    tr.addEventListener('drop',      e => dropMapping(e, +tr.dataset.idx));
+  });
+}
+
+let _dragFromIdx = null;
+function dragMappingStart(e, idx) { _dragFromIdx = idx; e.dataTransfer.effectAllowed = 'move'; }
+function dropMapping(e, toIdx) {
+  e.preventDefault();
+  if (_dragFromIdx === null || _dragFromIdx === toIdx) return;
+  const moved = _mappingRows.splice(_dragFromIdx, 1)[0];
+  _mappingRows.splice(toIdx, 0, moved);
+  _dragFromIdx = null;
+  renderMappingRows();
+}
+
+function addMappingRow() {
+  _mappingRows.push({ sourceColumn: '', targetColumn: TARGET_COL_OPTIONS[0], transform: 'none', required: 'NO', defaultValue: '' });
+  renderMappingRows();
+}
+function removeMappingRow(idx) {
+  _mappingRows.splice(idx, 1);
+  renderMappingRows();
+}
+
+function saveProfileMappings() {
+  if (!_currentProfileBrand || !_currentProfileName) return;
+  if (_mappingRows.some(r => !r.sourceColumn)) { showToast('Cot nguon khong duoc de trong', 'warn'); return; }
+  callGAS('saveMappings', { brandCode: _currentProfileBrand, profileName: _currentProfileName, rows: _mappingRows }, {
+    onSuccess(r) {
+      showToast(`Đã lưu — version ${r.data.version}`, 'success');
+      document.getElementById('profile-version-badge').textContent = 'v' + r.data.version;
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+let _profileSourceHeaders = []; // headers fetchđược từ sheet/CSV
+
+function openNewProfileDialog() {
+  // Populate brand options from current brand-select
+  const brandSelect = document.getElementById('brand-select');
+  const dlgBrand = document.getElementById('dlg-profile-brand');
+  dlgBrand.innerHTML = Array.from(brandSelect.querySelectorAll('sl-option'))
+    .filter(o => o.value && o.value !== 'ALL_SYSTEM')
+    .map(o => `<sl-option value="${escHtml(o.value)}">${escHtml(o.textContent.trim())}</sl-option>`)
+    .join('');
+  // Pre-select current active brand
+  if (_currentProfileBrand && _currentProfileBrand !== 'ALL_SYSTEM') {
+    dlgBrand.value = _currentProfileBrand;
+  } else {
+    const first = dlgBrand.querySelector('sl-option');
+    if (first) dlgBrand.value = first.value;
+  }
+  document.getElementById('dlg-profile-name').value = '';
+  document.getElementById('dlg-profile-sheet-url').value = '';
+  document.getElementById('dlg-profile-sheet-tab').innerHTML = '';
+  document.getElementById('dlg-profile-csv-input').value = '';
+  document.getElementById('dlg-profile-csv-filename').textContent = 'Chua chon file';
+  document.getElementById('dlg-profile-headers-preview').style.display = 'none';
+  _profileSourceHeaders = [];
+  document.getElementById('dlg-profile').show();
+  reIcons();
+}
+
+function fetchProfileSheetTabs() {
+  const url = document.getElementById('dlg-profile-sheet-url').value.trim();
+  if (!url) { showToast('Nhập URL trước', 'warn'); return; }
+  showToast('Đang lấy tabs...', 'info');
+  callGAS('getSheetTabsFn', url, {
+    onSuccess(r) {
+      const tabs = r.data || [];
+      const sel = document.getElementById('dlg-profile-sheet-tab');
+      sel.innerHTML = tabs.map(t => `<sl-option value="${escHtml(t)}">${escHtml(t)}</sl-option>`).join('');
+      if (tabs.length) sel.value = tabs[0];
+      showToast('Đã lấy tabs', 'success');
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function fetchProfileHeadersFromSheet() {
+  const url = document.getElementById('dlg-profile-sheet-url').value.trim();
+  const tab = document.getElementById('dlg-profile-sheet-tab').value;
+  if (!url) { showToast('Nhập URL trước', 'warn'); return; }
+  showToast('Đang lấy cột...', 'info');
+  callGAS('getSheetHeadersFn', { urlOrId: url, tabName: tab }, {
+    onSuccess(r) {
+      _profileSourceHeaders = r.data || [];
+      _renderProfileHeaderChips();
+      showToast(`Đã lấy ${_profileSourceHeaders.length} cột`, 'success');
+      // Auto-suggest if mapping editor already open
+      if (_mappingRows.length && document.getElementById('inline-mapping-section').style.display !== 'none') {
+        applyAutoMap();
+      }
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function readCsvHeaders(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('dlg-profile-csv-filename').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const firstLine = e.target.result.split('\n')[0] || '';
+    // parse CSV header line (handle quoted)
+    const headers = firstLine.split(',').map(h => h.trim().replace(/^"|"$/g, '').trim()).filter(Boolean);
+    _profileSourceHeaders = headers;
+    _renderProfileHeaderChips();
+    showToast(`Doc duoc ${headers.length} cot tu CSV`, 'success');
+  };
+  reader.readAsText(file);
+}
+
+function _renderProfileHeaderChips() {
+  const wrap = document.getElementById('dlg-profile-headers-preview');
+  const list = document.getElementById('dlg-profile-headers-list');
+  if (!_profileSourceHeaders.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  list.innerHTML = _profileSourceHeaders.map(h =>
+    `<span  class="g-style-74">${escHtml(h)}</span>`
+  ).join('');
+}
+
+function saveProfileDialog() {
+  const brandCode = document.getElementById('dlg-profile-brand').value;
+  const name = document.getElementById('dlg-profile-name').value.trim();
+  if (!brandCode) { showToast('Chọn Brand trước', 'warn'); return; }
+  if (!name) { showToast('Tên Profile bắt buộc', 'warn'); return; }
+  document.getElementById('dlg-profile').hide();
+  
+  _currentProfileBrand = brandCode;
+  _currentProfileName = name;
+  // Build initial rows from headers (if fetched) or blank
+  if (_profileSourceHeaders.length > 0) {
+    _mappingRows = _profileSourceHeaders.map(h => ({
+      sourceColumn: h,
+      targetColumn: TARGET_COL_OPTIONS[0],
+      transform: 'none',
+      required: 'NO',
+      defaultValue: ''
+    }));
+  } else {
+    _mappingRows = [{ sourceColumn: '', targetColumn: 'Người mua', transform: 'none', required: 'YES', defaultValue: '' }];
+  }
+  // Switch to sources tab and open inline editor
+  switchSettingsTab('sources');
+  const section = document.getElementById('inline-mapping-section');
+  const title   = document.getElementById('inline-mapping-title');
+  title.textContent = `Mapping: ${brandCode} / ${name} (mới)`;
+  document.getElementById('profile-version-badge').textContent = 'v1 (mới)';
+  section.style.display = 'block';
+  // Auto-suggest if headers were loaded
+  if (_profileSourceHeaders.length > 0) {
+    _mappingRows = _mappingRows.map(row => {
+      const s = autoMapSuggest(row.sourceColumn);
+      if (s) return { ...row, targetColumn: s.target, transform: s.transform, required: s.required, _confidence: s.confidence };
+      return { ...row, _confidence: 'NONE' };
+    });
+  }
+  renderMappingRows();
+  setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+}
+
+
+// ============================================================
+// PRODUCTS TAB
+// ============================================================
+function initProductsTab() {
+  loadSettingsBrandSelects(() => {
+    const sel = document.getElementById('product-brand-sel');
+    sel.addEventListener('sl-change', () => loadProductsList());
+    const firstOpt = sel ? sel.querySelector('sl-option:not([value=""])') : null;
+    if (firstOpt && firstOpt.value) {
+      sel.value = firstOpt.value;
+      loadProductsList(firstOpt.value);
+    }
+  });
+}
+
+function loadProductsList(brandOverride) {
+  const brand = brandOverride || document.getElementById('product-brand-sel').value;
+  if (!brand) return;
+  callGAS('getProducts', brand, {
+    onSuccess(r) {
+      const prods = r.data || [];
+      document.getElementById('products-count').textContent = prods.length + ' SKUs';
+      const tbody = document.getElementById('products-table-body');
+      if (!prods.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 tc-dis" >Chưa có SKU</td></tr>'; return; }
+      tbody.innerHTML = prods.map(p => `
+        <tr>
+          <td><strong  class="fs-11">${escHtml(p.SKU||'')}</strong></td>
+          <td  class="fs-12">${escHtml(p.Product_Name||'')}</td>
+          <td  class="fs-11 tc-sec">${escHtml(p.Model_Code||'')}</td>
+          <td  class="fs-11">${escHtml(p.Color_Keywords||'')}</td>
+          <td  class="fs-11">${escHtml(String(p.Size||''))}</td>
+          <td  class="fs-11">${p.Price ? Number(p.Price).toLocaleString('vi-VN')+'đ' : '—'}</td>
+        </tr>`).join('');
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function openAddProductDialog() {
+  const brand = document.getElementById('product-brand-sel').value;
+  if (!brand) { showToast('Chọn Brand trước', 'warn'); return; }
+  
+  // Clear form
+  document.getElementById('dlg-prod-sku').value = '';
+  document.getElementById('dlg-prod-name').value = '';
+  document.getElementById('dlg-prod-model').value = '';
+  document.getElementById('dlg-prod-size').value = '';
+  document.getElementById('dlg-prod-color').value = '';
+  document.getElementById('dlg-prod-price').value = '';
+  
+  document.getElementById('dlg-product').show();
+}
+
+function saveProductDialog() {
+  const brand = document.getElementById('product-brand-sel').value;
+  if (!brand) { showToast('Chọn Brand trước', 'warning'); return; }
+
+  const sku = document.getElementById('dlg-prod-sku').value.trim();
+  const name = document.getElementById('dlg-prod-name').value.trim();
+  const model = document.getElementById('dlg-prod-model').value.trim();
+  const size = document.getElementById('dlg-prod-size').value.trim();
+  const color = document.getElementById('dlg-prod-color').value.trim();
+  const price = document.getElementById('dlg-prod-price').value.trim();
+
+  // Validation required fields
+  if (!sku) { showToast('SKU bắt buộc', 'warning'); return; }
+  if (!name) { showToast('Tên sản phẩm bắt buộc', 'warning'); return; }
+  if (!model) { showToast('Model Code bắt buộc', 'warning'); return; }
+  if (!size) { showToast('Size bắt buộc', 'warning'); return; }
+  if (!color) { showToast('Color Keywords bắt buộc', 'warning'); return; }
+  if (!price) { showToast('Giá bắt buộc', 'warning'); return; }
+
+  callGAS('addProduct', { brandCode: brand, sku, productName: name, modelCode: model, colorKeywords: color, size, price: Number(price) || 0 }, {
+    onSuccess() { 
+      showToast('Đã thêm SKU', 'success'); 
+      document.getElementById('dlg-product').hide();
+      loadProductsList(); 
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function openImportProductsDialog() {
+  const brand = document.getElementById('product-brand-sel').value;
+  if (!brand) { showToast('Chọn Brand trước', 'warn'); return; }
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.csv';
+  input.onchange = () => {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      callGAS('importProducts', { brandCode: brand, csvText: e.target.result }, {
+        onSuccess(r) { showToast(`Đã import ${r.data.count} SKUs`, 'success'); loadProductsList(); },
+        onError(err) { showToast('Lỗi: ' + err, 'error'); }
+      });
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+  input.click();
+}
+
+function downloadProductTemplate() {
+  const header = "SKU,Product_Name,Model_Code,Color_Keywords,Size,Price\n";
+  const sample = "TNK001BL,Keo Allship Xanh,TNK001,bl, xanh, mầu xanh,,269000\n";
+  const blob = new Blob([header + sample], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'product_import_template.csv';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// SOURCES TAB
+// ============================================================
+function loadSourcesList() {
+  callGAS('getSourcesFn', null, {
+    onSuccess(r) {
+      const sources = r.data || [];
+      const tbody   = document.getElementById('sources-table-body');
+      if (!sources.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 tc-dis" >Chưa có nguồn nào<br><small  class="g-style-75">Tạo Profile rồi bấm "Gắn nguồn" hoac bam "+ Thêm Nguồn"</small></td></tr>';
+      } else {
+        const STATUS_COLOR = { OK:'CONFIRMED', ERROR:'FAILED', SYNCING:'CALL_1', NEVER:'NEW' };
+        tbody.innerHTML = sources.map(s => `
+          <tr>
+            <td><strong>${escHtml(s.sourceName)}</strong></td>
+            <td  class="fs-11">${escHtml(s.brandCode)}</td>
+            <td  class="fs-11">${escHtml(s.sheetTab)}</td>
+            <td>
+              <button class="btn-secondary btn-sm g-style-76" onclick="openInlineMappingEditor('${escHtml(s.brandCode)}','${escHtml(s.profileName)}')" >
+                <i data-lucide="git-branch"  class="g-style-77"></i> ${escHtml(s.profileName)}
+              </button>
+            </td>
+            <td><span class="status-badge" data-status="${STATUS_COLOR[s.status]||'NEW'}">${escHtml(s.status)}</span>${!s.active?'<span  class="g-style-78">OFF</span>':''}</td>
+            <td  class="fs-11 tc-sec">${escHtml(s.lastSyncAt||'\u2014')}</td>
+            <td  class="fs-11">${escHtml(String(s.rowCount))}</td>
+            <td  class="g-style-79">
+              <button class="btn-secondary btn-sm" onclick="doSyncOne('${escHtml(s.sourceId)}','${escHtml(s.sourceName)}')" title="Sync ngay"><i data-lucide="refresh-cw"></i></button>
+              <button class="btn-secondary btn-sm" onclick="doToggleSource('${escHtml(s.sourceId)}')" title="${s.active?'Tat':'Bat'}"><i data-lucide="${s.active?'pause':'play'}"></i></button>
+              <button class="btn-secondary btn-sm" onclick="doDeleteSource('${escHtml(s.sourceId)}','${escHtml(s.sourceName)}')" title="Xóa"><i data-lucide="trash-2"></i></button>
+            </td>
+          </tr>`).join('');
+      }
+      reIcons();
+      loadOrphanedProfiles(sources);
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function loadOrphanedProfiles(existingSources) {
+  callGAS('getProfiles', null, {
+    onSuccess(r) {
+      const profiles = r.data || [];
+      const linkedKeys = new Set((existingSources || []).map(s => s.brandCode + '|' + s.profileName));
+      const orphans = profiles.filter(p => !linkedKeys.has((p.brandCode||'') + '|' + p.profileName));
+      const el = document.getElementById('orphaned-profiles-section');
+      if (!el) return;
+      if (!orphans.length) { el.style.display = 'none'; return; }
+      el.style.display = 'block';
+      document.getElementById('orphaned-profiles-list').innerHTML = orphans.map(p => `
+        <div  class="g-style-80">
+          <span class="status-badge g-style-81" data-status="CALL_1" >${escHtml(p.brandCode||'?')}</span>
+          <span  class="g-style-82">${escHtml(p.profileName)}</span>
+          <span  class="fs-11 tc-sec">v${p.version}</span>
+          <div  class="flex-1"></div>
+          <button class="btn-secondary btn-sm" onclick="openInlineMappingEditor('${escHtml(p.brandCode||'')}','${escHtml(p.profileName)}')">
+            <i data-lucide="git-branch"  class="g-style-77"></i> Xem mapping
+          </button>
+          <button class="btn-primary btn-sm" onclick="openAddSourceWizardWithProfile('${escHtml(p.brandCode||'')}','${escHtml(p.profileName)}')">
+            <i data-lucide="link"  class="g-style-77"></i> Gắn nguồn
+          </button>
+        </div>`).join('');
+      reIcons();
+    },
+    onError() {}
+  });
+}
+
+function openAddSourceWizardWithProfile(brandCode, profileName) {
+  openAddSourceWizard();
+  setTimeout(() => {
+    const bSel = document.getElementById('dlg-source-brand');
+    if (bSel) {
+      bSel.value = brandCode;
+      bSel.dispatchEvent(new CustomEvent('sl-change'));
+    }
+    setTimeout(() => {
+      const pSel = document.getElementById('dlg-source-profile');
+      if (pSel) pSel.value = profileName;
+    }, 500);
+  }, 300);
+}
+
+
+function checkTriggerStatus() {
+  callGAS('getSyncTriggerStatusFn', null, {
+    onSuccess(r) { renderTriggerBadge(r.data.active); },
+    onError()    { renderTriggerBadge(false); }
+  });
+}
+
+function renderTriggerBadge(active) {
+  const badge = document.getElementById('trigger-badge');
+  const btn   = document.getElementById('btn-trigger-toggle');
+  if (active) {
+    badge.textContent = 'Dang chay (1h)';
+    badge.setAttribute('data-status', 'CONFIRMED');
+    btn.innerHTML = '<i data-lucide="pause"></i> Tat trigger';
+  } else {
+    badge.textContent = 'Chua kich hoat';
+    badge.setAttribute('data-status', 'NEW');
+    btn.innerHTML = '<i data-lucide="play"></i> Bat Auto Sync';
+  }
+  reIcons();
+}
+
+function toggleSyncTrigger() {
+  const badge = document.getElementById('trigger-badge');
+  const isActive = badge.getAttribute('data-status') === 'CONFIRMED';
+  const fn = isActive ? 'removeSyncTriggerFn' : 'installSyncTriggerFn';
+  callGAS(fn, null, {
+    onSuccess(r) {
+      showToast(isActive ? 'Da tat trigger' : 'Da bat Auto Sync', 'success');
+      checkTriggerStatus();
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function doSyncOne(sourceId, sourceName) {
+  showToast('Dang sync: ' + sourceName, 'info', 3000);
+  callGAS('syncOneSourceFn', sourceId, {
+    onSuccess(r) {
+      const d = r.data;
+      showToast(`Sync OK: +${d.synced} moi, ${d.skipped} skip, ${d.errors} loi`, 'success', 5000);
+      loadSourcesList();
+    },
+    onError(e) { showToast('Sync loi: ' + e, 'error'); }
+  });
+}
+
+function doToggleSource(sourceId) {
+  callGAS('toggleSourceFn', sourceId, {
+    onSuccess() { loadSourcesList(); },
+    onError(e)  { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function doDeleteSource(sourceId, name) {
+  confirmAction(`Xoa nguon "${name}"?`, () => {
+    callGAS('deleteSourceFn', sourceId, {
+      onSuccess() { showToast('Da xoa', 'success'); loadSourcesList(); },
+      onError(e)  { showToast('Lỗi: ' + e, 'error'); }
+    });
+  });
+}
+
+// Wizard: Add Source (Sl-dialog)
+let _sourceDialogBound = false;
+function openAddSourceWizard() {
+  document.getElementById('dlg-source-url').value = '';
+  document.getElementById('dlg-source-tab').innerHTML = '';
+  document.getElementById('dlg-source-brand').innerHTML = document.getElementById('brand-select').innerHTML;
+  document.getElementById('dlg-source-profile').innerHTML = '';
+  document.getElementById('dlg-source-name').value = '';
+  if (!_sourceDialogBound) {
+    document.getElementById('dlg-source-brand').addEventListener('sl-change', () => updateSourceProfileOpts());
+    _sourceDialogBound = true;
+  }
+  document.getElementById('dlg-source').show();
+}
+
+function openAddSourceShortcut(brandCode) {
+  switchSettingsTab('sources');
+  openAddSourceWizard();
+  setTimeout(() => {
+    const brandSel = document.getElementById('dlg-source-brand');
+    brandSel.value = brandCode;
+    updateSourceProfileOpts();
+  }, 100); // Đợi Shoelace render xong options
+}
+
+function fetchSourceTabs() {
+  const url = document.getElementById('dlg-source-url').value.trim();
+  if (!url) { showToast('Vui long nhap URL', 'warn'); return; }
+  showToast('Dang lay danh sach tabs...', 'info');
+  callGAS('getSheetTabsFn', url, {
+    onSuccess(r) {
+      const tabs = r.data || [];
+      if (!tabs.length) { showToast('Sheet khong co tab nao', 'error'); return; }
+      document.getElementById('dlg-source-tab').innerHTML = tabs.map(t => `<sl-option value="${escHtml(t)}">${escHtml(t)}</sl-option>`).join('');
+      if (tabs.length) document.getElementById('dlg-source-tab').value = tabs[0];
+      showToast('Đã lấy tabs', 'success');
+    },
+    onError(e) { showToast('Khong mo duoc sheet: ' + e, 'error'); }
+  });
+}
+
+function updateSourceProfileOpts() {
+  const brand = document.getElementById('dlg-source-brand').value;
+  if (!brand || brand === 'ALL_SYSTEM') return; // Bypass if 'ALL_SYSTEM' (not a real brand)
+  callGAS('getMappings', { brandCode: brand }, {
+    onSuccess(r) {
+      const data = r.data || [];
+      const pNames = [...new Set(data.map(d => d.Profile_Name))].filter(Boolean);
+      document.getElementById('dlg-source-profile').innerHTML = pNames.map(p => `<sl-option value="${escHtml(p)}">${escHtml(p)}</sl-option>`).join('');
+      if (pNames.length) document.getElementById('dlg-source-profile').value = pNames[0];
+    }
+  });
+}
+
+let _masterLocCsvText = null;
+function handleMasterLocFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('master-loc-filename').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    _masterLocCsvText = e.target.result;
+    document.getElementById('btn-import-master-loc').style.display = '';
+    reIcons();
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function doImportMasterLocation() {
+  if (!_masterLocCsvText) { showToast('Chua chon file', 'warn'); return; }
+  const btn = document.getElementById('btn-import-master-loc');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Đang import...';
+  callGAS('importMasterLocation', { csvText: _masterLocCsvText }, {
+    onSuccess(r) {
+      const count = r.data.count;
+      const st = document.getElementById('master-loc-status');
+      st.style.display = 'flex';
+      st.className = 'inline-feedback success mb-3';
+      document.getElementById('master-loc-text').textContent = `Da import ${count.toLocaleString()} dong dia chi`;
+      showToast(`Master Location: ${count} dong`, 'success');
+      _masterLocCsvText = null;
+      document.getElementById('master-loc-file').value = '';
+      document.getElementById('master-loc-filename').textContent = '';
+      btn.style.display = 'none';
+    },
+    onError(e) { showToast('Loi import: ' + e, 'error'); },
+    onFinally() { btn.disabled = false; btn.innerHTML = '<i data-lucide="database"></i> Import vao Sheet'; reIcons(); }
+  });
+}
+
+function saveSourceDialog() {
+  const sheetUrl = document.getElementById('dlg-source-url').value.trim();
+  const sheetTab = document.getElementById('dlg-source-tab').value;
+  const brandCode = document.getElementById('dlg-source-brand').value;
+  const profileName = document.getElementById('dlg-source-profile').value;
+  let sourceName = document.getElementById('dlg-source-name').value.trim();
+  
+  if (!sheetUrl || !sheetTab || !brandCode || !profileName) {
+    showToast('Vui long dien URL, Tab, Brand va Profile', 'warn'); return;
+  }
+  if (!sourceName) sourceName = `${brandCode} — ${sheetTab}`;
+  
+  callGAS('addSourceFn', { brandCode, sourceName, sheetUrl, sheetTab, profileName }, {
+    onSuccess() { 
+      showToast('Da them nguon', 'success'); 
+      document.getElementById('dlg-source').hide();
+      loadSourcesList(); 
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+// ============================================================
+// SHIPPING PACKAGES TAB
+// ============================================================
+function loadShippingTable() {
+  callGAS('getShippingPackages', true, {
+    onSuccess(r) {
+      const pkgs = r.data || [];
+      const tbody = document.getElementById('shipping-table-body');
+      if (!pkgs.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 tc-dis" >Chua co goi van chuyen nao</td></tr>'; return; }
+      window._shippingData = pkgs;
+      tbody.innerHTML = pkgs.map(p => `
+        <tr>
+          <td><strong>${escHtml(p.code)}</strong></td>
+          <td>${escHtml(p.name)}</td>
+          <td>${p.active ? '<span class="status-badge" data-status="CONFIRMED">Active</span>' : '<span class="status-badge" data-status="FAILED">Inactive</span>'}</td>
+          <td  class="g-style-70">
+            <button class="btn-secondary btn-sm" title="Sửa" onclick="openEditShippingDialog('${escHtml(p.id)}')">
+              <i data-lucide="edit"  class="icon-14"></i>
+            </button>
+            <button class="btn-secondary btn-sm" title="${p.active ? 'Tắt' : 'Bật'}" onclick="toggleShippingPackageUI('${escHtml(p.id)}')">
+              ${p.active ? '<i data-lucide="power-off"  class="icon-14"></i>' : '<i data-lucide="power"  class="icon-14"></i>'}
+            </button>
+            <button class="btn-danger btn-sm" title="Xoá" onclick="deleteShippingPackageUI('${escHtml(p.id)}')">
+              <i data-lucide="trash"  class="icon-14"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      reIcons();
+    },
+    onError(e) { showToast('Loi load shipping packages: ' + e, 'error'); }
+  });
+}
+
+function loadOrdersShippingSelect() {
+  callGAS('getShippingPackages', false, {
+    onSuccess(r) {
+      const pkgs = r.data || [];
+      window._globalShippingPkgs = pkgs;
+      const sel = document.getElementById('orders-shipping-sel');
+      if (sel) {
+        sel.innerHTML = pkgs.map(p => `<sl-option value="${escHtml(p.code)}">${escHtml(p.code)} - ${escHtml(p.name)}</sl-option>`).join('');
+        if (pkgs.length > 0) {
+          sel.value = pkgs[0].code; // Chọn mặc định cái đầu tiên theo yêu cầu
+        }
+      }
+    }
+  });
+}
+
+function openAddShippingDialog() {
+  document.getElementById('ship-id').value = '';
+  document.getElementById('ship-code').value = '';
+  document.getElementById('ship-name').value = '';
+  document.getElementById('shipping-dialog').show();
+}
+
+function openEditShippingDialog(id) {
+  const p = window._shippingData?.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('ship-id').value = p.id;
+  document.getElementById('ship-code').value = p.code;
+  document.getElementById('ship-name').value = p.name;
+  document.getElementById('shipping-dialog').show();
+}
+
+function saveShippingPackageUI() {
+  const id = document.getElementById('ship-id').value;
+  const code = document.getElementById('ship-code').value.trim();
+  const name = document.getElementById('ship-name').value.trim();
+  if (!code) return showToast('Code bat buoc', 'warning');
+  if (!name) return showToast('Ten bat buoc', 'warning');
+
+  document.getElementById('btn-save-shipping').disabled = true;
+  callGAS('saveShippingPackage', { id, code, name }, {
+    onSuccess() {
+      showToast('Da luu', 'success');
+      document.getElementById('shipping-dialog').hide();
+      loadShippingTable();
+      loadOrdersShippingSelect();
+    },
+    onError(e) { showToast(e, 'error'); },
+    onComplete() { document.getElementById('btn-save-shipping').disabled = false; }
+  });
+}
+
+function toggleShippingPackageUI(id) {
+  callGAS('toggleShippingPackage', id, {
+    onSuccess() {
+      showToast('Đã cập nhật trang thai', 'success');
+      loadShippingTable();
+      loadOrdersShippingSelect();
+    },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
+  });
+}
+
+function deleteShippingPackageUI(id) {
+  showConfirm('Ban co chac muon xoa goi van chuyen nay?', () => {
+    callGAS('deleteShippingPackage', id, {
+      onSuccess() {
+        showToast('Da xoa', 'success');
+        loadShippingTable();
+        loadOrdersShippingSelect();
+      },
+      onError(e) { showToast('Loi xoa: ' + e, 'error'); }
+    });
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  reIcons();
+  loadDashboard();
+  loadSettings();
+  loadImportProfiles('ALL'); // init profile list cho brand mặc định
+  loadOrdersShippingSelect(); // init select shipping packages cho trang xuất đơn
+});
+</script>
+</body>
+</html>

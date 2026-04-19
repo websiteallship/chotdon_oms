@@ -103,8 +103,8 @@
     #content { flex: 1; overflow-y: auto; }
     .view { display: none; padding: var(--space-lg); }
     .view.active { display: block; }
-    .page-title { font-size: 20px; font-weight: 600; color: var(--text-pri); }
-    .page-sub { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+    .page-title { font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--text-pri); }
+    .page-sub { font-size: 13px; line-height: 1.5; font-weight: 400; color: var(--text-sec); margin-top: 2px; }
 
     /* ===== BOTTOM NAV (mobile only) ===== */
     #bottom-nav {
@@ -168,27 +168,28 @@
     }
     .btn-danger:hover { background: #DC2626; }
     .btn-sm { padding: 5px 10px; font-size: 13px; }
-    .btn-primary i, .btn-secondary i, .btn-danger i { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-primary i, .btn-secondary i, .btn-danger i { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-sm i { width: 14px !important; height: 14px !important; }
 
     /* ===== FORMS ===== */
     .oms-input {
       border: 1px solid #D1D5DB; border-radius: var(--radius-md);
-      height: 36px; padding: 0 12px; font-size: 14px; color: var(--text-pri);
+      height: 36px; padding: 0 12px; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--text-pri);
       width: 100%; outline: none; transition: border-color 150ms;
       font-family: inherit; background: var(--bg);
     }
     .oms-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE; }
     .oms-input.error { border-color: #EF4444; box-shadow: 0 0 0 3px #FECACA; }
-    .oms-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-sec); margin-bottom: 4px; }
+    .oms-label { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--text-sec); margin-bottom: 4px; }
     .field-error { font-size: 11px; color: #EF4444; margin-top: 4px; }
     .warn-inline { font-size: 11px; color: #D97706; display: flex; align-items: center; gap: 3px; }
     .warn-inline i { width: 11px; height: 11px; }
 
     /* ===== TABLE ===== */
-    .oms-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .oms-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; font-weight: 400; }
     .oms-table thead th {
       background: var(--surface); color: var(--text-sec);
-      font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
       padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
     }
     .oms-table tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 150ms; }
@@ -214,7 +215,7 @@
       transition: border-color 150ms;
     }
     .search-wrap:focus-within { border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE; }
-    .search-wrap i { width: 14px; height: 14px; color: var(--text-dis); flex-shrink: 0; margin-left: 10px; }
+    .search-wrap i { width: 16px; height: 16px; color: var(--text-dis); flex-shrink: 0; margin-left: 10px; }
     .search-wrap .oms-input {
       border: none !important; box-shadow: none !important;
       flex: 1; height: 100%; padding: 0 10px;
@@ -268,7 +269,7 @@
       transition: background 150ms;
     }
     .so-close-btn:hover { background: var(--border); color: var(--text-pri); }
-    .so-close-btn i { width: 14px; height: 14px; }
+    .so-close-btn i { width: 20px; height: 20px; }
     .so-body { flex: 1; overflow-y: auto; padding: 20px; }
     .so-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
     .so-section { margin-bottom: 20px; }
@@ -329,7 +330,7 @@
     .mode-tab.active { background: var(--accent); color: #fff; }
 
     /* ===== TOAST (bottom-right, tối thiểu) ===== */
-    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 99; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
     .toast {
       display: flex; align-items: center; gap: 8px;
       padding: 9px 14px; border-radius: var(--radius-md);
@@ -391,7 +392,7 @@
     }
     .phone-wrap:hover .copy-phone-btn { opacity: 1; border-color: var(--border); color: var(--text-sec); background: var(--surface); }
     .copy-phone-btn:active { transform: scale(.9); }
-    .copy-phone-btn i { width: 11px; height: 11px; pointer-events: none; }
+    .copy-phone-btn i { width: 13px; height: 13px; pointer-events: none; }
     /* ===== LOCATION SELECT ===== */
     .loc-select {
       border: 1px solid #D1D5DB; border-radius: var(--radius-md);
@@ -411,10 +412,136 @@
       transition: all 120ms;
     }
     .copy-inline-btn:hover { background: var(--border); }
-    .copy-inline-btn i { width: 12px; height: 12px; pointer-events: none; }
+    .copy-inline-btn i { width: 13px; height: 13px; pointer-events: none; }
     .sortable-th { cursor: pointer; user-select: none; }
     .sortable-th:hover { background: var(--accent-lt); color: var(--accent); }
     .sort-icon { font-size: 11px; font-style: normal; color: var(--accent); }
+  
+    /* ===== GLOBAL UTILITY CLASSES ===== */
+    .tc-sec { color: var(--text-sec); }
+    .tc-dis { color: var(--text-dis); }
+    .tc-pri { color: var(--text-pri); }
+    .tc-accent { color: var(--accent); }
+    .text-danger { color: #EF4444; }
+    .fs-11 { font-size: 11px; }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .fs-14 { font-size: 14px; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .icon-11 { width: 11px; height: 11px; }
+    .icon-13 { width: 13px; height: 13px; }
+    .icon-14 { width: 14px; height: 14px; }
+    .icon-16 { width: 16px; height: 16px; }
+    .icon-20 { width: 20px; height: 20px; }
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+  
+    /* ===== AUTO EXTRACTED UTILS ===== */
+    .tc-sec { color: var(--text-sec); }
+    .tc-dis { color: var(--text-dis); }
+    .tc-pri { color: var(--text-pri); }
+    .tc-accent { color: var(--accent); }
+    .text-danger { color: #EF4444; }
+    .fs-11 { font-size: 11px; }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .fs-14 { font-size: 14px; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .icon-11 { width: 11px; height: 11px; }
+    .icon-13 { width: 13px; height: 13px; }
+    .icon-14 { width: 14px; height: 14px; }
+    .icon-16 { width: 16px; height: 16px; }
+    .icon-20 { width: 20px; height: 20px; }
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .g-style-1 { width:180px; }
+    .g-style-2 { color:var(--s-done); }
+    .g-style-3 { width:160px; }
+    .g-style-4 { display:none;margin-top:12px; }
+    .g-style-5 { display:none;margin-top:14px; }
+    .g-style-6 { width:110px; }
+    .g-style-7 { display:none;background:var(--accent-lt); }
+    .g-style-8 { width:36px; }
+    .g-style-9 { width:80px; }
+    .g-style-10 { width:56px; }
+    .g-style-11 { background:var(--bg-sec);padding:4px;border-radius:6px;border:1px solid var(--border); }
+    .g-style-12 { width:160px;--sl-input-border-width:0;--sl-input-background-color:transparent; }
+    .g-style-13 { padding:0 6px;height:28px; }
+    .g-style-14 { flex-wrap:wrap; }
+    .g-style-15 { max-width:580px; }
+    .g-style-16 { background:var(--s-done-bg);color:var(--s-done);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .g-style-17 { border-bottom:1px solid var(--border); }
+    .g-style-18 { display:none;margin-top:24px; }
+    .g-style-19 { cursor:pointer; }
+    .g-style-20 { display:none;max-width:700px; }
+    .g-style-21 { display:none;max-width:800px; }
+    .g-style-22 { font-size:12px;color:var(--text-sec);margin-left:auto; }
+    .g-style-23 { display:none;max-width:900px; }
+    .g-style-24 { margin-left:auto; }
+    .g-style-25 { display:none;margin-top:16px; }
+    .g-style-26 { border-color:var(--border); }
+    .g-style-27 { width:16px;height:16px;color:var(--accent); }
+    .g-style-28 { color:var(--accent);border-color:var(--accent); }
+    .g-style-29 { border-color:var(--border);font-size:12px;color:var(--text-sec); }
+    .g-style-30 { color:var(--accent);font-weight:600; }
+    .g-style-31 { max-height:380px; }
+    .g-style-32 { width:32px; }
+    .g-style-33 { width:28px; }
+    .g-style-34 { width:40px; }
+    .g-style-35 { --width:480px; }
+    .g-style-36 { border-top:1px solid var(--border);padding-top:12px;margin-bottom:4px; }
+    .g-style-37 { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+    .g-style-38 { width:100%;--sl-input-height:36px; }
+    .g-style-39 { --width:520px; }
+    .g-style-40 { width:100%; }
+    .g-style-41 { font-size:12px;color:var(--text-sec);font-weight:600; }
+    .g-style-42 { margin-bottom:16px; }
+    .g-style-43 { width:130px; }
+    .g-style-44 { font-size:12px;color:var(--text-sec);margin-top:8px; }
+    .g-style-45 { font-size:12px;color:var(--text-sec);margin-bottom:6px; }
+    .g-style-46 { display:flex;flex-wrap:wrap;gap:6px; }
+    .g-style-47 { --width: 500px; }
+    .g-style-48 { margin-top:3px; }
+    .g-style-49 { font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .g-style-50 { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-sec); }
+    .g-style-51 { display:flex;align-items:center;gap:4px; }
+    .g-style-52 { width:200px; }
+    .g-style-53 { width:120px; }
+    .g-style-54 { margin:0; }
+    .g-style-55 { padding:3px 10px;font-size:11px; }
+    .g-style-56 { resize:vertical;font-size:12px;line-height:1.4; }
+    .g-style-57 { display:none;font-size:11px;margin-top:4px; }
+    .g-style-58 { margin-bottom:3px; }
+    .g-style-59 { font-size:14px;font-weight:500; }
+    .g-style-60 { width:220px; }
+    .g-style-61 { cursor:pointer;font-size:12px;color:var(--text-sec);user-select:none; }
+    .g-style-62 { font-size:11px;overflow:auto;max-height:120px;background:var(--bg-3);border-radius:6px;padding:8px;margin-top:6px;word-break:break-all;white-space:pre-wrap; }
+    .g-style-63 { display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border); }
+    .g-style-64 { margin-left:auto;color:var(--text-dis);font-size:11px; }
+    .g-style-65 { opacity:.55; }
+    .g-style-66 { background:#FFF7ED;color:#C2410C; }
+    .g-style-67 { background:#ECFDF5;color:#047857; }
+    .g-style-68 { width:14px;height:14px;color:var(--accent); }
+    .g-style-69 { font-weight:500;color:var(--text-pri); }
+    .g-style-70 { display:flex;gap:6px; }
+    .g-style-71 { cursor:grab;color:var(--text-dis);text-align:center; }
+    .g-style-72 { width:36px;text-align:center; }
+    .g-style-73 { width:72px; }
+    .g-style-74 { padding:3px 8px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;font-size:11px; }
+    .g-style-75 { opacity:.7; }
+    .g-style-76 { font-size:11px;gap:4px; }
+    .g-style-77 { width:12px;height:12px; }
+    .g-style-78 { font-size:10px;color:var(--text-dis);margin-left:4px; }
+    .g-style-79 { display:flex;gap:4px;flex-wrap:wrap; }
+    .g-style-80 { display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border); }
+    .g-style-81 { font-size:10px; }
+    .g-style-82 { font-size:13px;font-weight:600; }
+
   </style>
 </head>
 <body>
@@ -429,8 +556,8 @@
     <div class="topbar-sep"></div>
 
     <!-- Brand select dùng Shoelace sl-select -->
-    <sl-select id="brand-select" size="small" value="" style="width:180px">
-      <sl-option value="">Tat ca Brand</sl-option>
+    <sl-select id="brand-select" size="small" value=""  class="g-style-1">
+      <sl-option value="">Tất cả Brand</sl-option>
       <sl-option value="ALL">Allship — Dao cat</sl-option>
       <sl-option value="ZPT">Zapati — Dep da</sl-option>
     </sl-select>
@@ -451,17 +578,14 @@
           <i data-lucide="upload"></i> Import CSV
         </button>
         <button id="nav-leads" class="nav-item" onclick="navigateTo('leads')">
-          <i data-lucide="users"></i> Chot Don
-        </button>
+          <i data-lucide="users"></i>Chốt Đơn</button>
         <button id="nav-orders" class="nav-item" onclick="navigateTo('orders')">
-          <i data-lucide="package"></i> Xuat Don
-        </button>
+          <i data-lucide="package"></i>Xuất Đơn</button>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">System</div>
         <button id="nav-settings" class="nav-item" onclick="navigateTo('settings')">
-          <i data-lucide="settings"></i> Cai Dat
-        </button>
+          <i data-lucide="settings"></i>Cài Đặt</button>
       </div>
     </nav>
 
@@ -476,31 +600,31 @@
             <div class="page-sub" id="dash-brand-label">Allship — Dao cat bang keo</div>
           </div>
           <button class="btn-secondary btn-sm" onclick="loadDashboard()">
-            <i data-lucide="refresh-cw"></i> Tai lai
+            <i data-lucide="refresh-cw"></i> Tải lại
           </button>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-value" id="kpi-total">—</div>
-            <div class="kpi-label">Tong leads</div>
+            <div class="kpi-label">Tổng leads</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value" style="color:var(--s-done)" id="kpi-confirmed">—</div>
-            <div class="kpi-label">Da chot</div>
+            <div class="kpi-value g-style-2"  id="kpi-confirmed">—</div>
+            <div class="kpi-label">Đã chốt</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value" style="color:var(--text-sec)" id="kpi-failed">—</div>
-            <div class="kpi-label">That bai</div>
+            <div class="kpi-value" class="tc-sec" id="kpi-failed">—</div>
+            <div class="kpi-label">Thất bại</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value" style="color:var(--accent)" id="kpi-rate">—</div>
-            <div class="kpi-label">Ti le chot</div>
+            <div class="kpi-value" class="tc-accent" id="kpi-rate">—</div>
+            <div class="kpi-label">Tỉ lệ chốt</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-header">10 don gan nhat</div>
+          <div class="card-header">10 đơn gần nhất</div>
           <div class="card-scroll">
             <table class="oms-table">
               <thead>
@@ -508,11 +632,11 @@
                   <th>Khach hang</th>
                   <th>SKU</th>
                   <th>Trang thai</th>
-                  <th>Thoi gian</th>
+                  <th>Thời gian</th>
                 </tr>
               </thead>
               <tbody id="dash-recent-body">
-                <tr><td colspan="4" class="text-center py-6" style="color:var(--text-dis)">Dang tai...</td></tr>
+                <tr><td colspan="4" class="text-center py-6" class="tc-dis">Dang tai...</td></tr>
               </tbody>
             </table>
           </div>
@@ -531,14 +655,14 @@
           <div class="flex gap-3 mb-5">
             <div>
               <label class="oms-label">Brand</label>
-              <sl-select id="import-brand" size="small" value="ALL" style="width:160px">
+              <sl-select id="import-brand" size="small" value="ALL"  class="g-style-3">
                 <sl-option value="ALL">Allship</sl-option>
                 <sl-option value="ZPT">Zapati</sl-option>
               </sl-select>
             </div>
             <div>
               <label class="oms-label">Profile</label>
-              <sl-select id="import-profile" size="small" value="LadiPage" style="width:160px">
+              <sl-select id="import-profile" size="small" value="LadiPage"  class="g-style-3">
                 <sl-option value="LadiPage">LadiPage</sl-option>
               </sl-select>
             </div>
@@ -547,16 +671,16 @@
           <!-- Dropzone -->
           <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
             <i data-lucide="upload-cloud"></i>
-            <div class="dropzone-text">Keo tha CSV vao day hoac <strong>Chon file</strong></div>
+            <div class="dropzone-text">Kéo thả CSV vào đây hoặc <strong>Chon file</strong></div>
             <div class="dropzone-hint">.csv — toi da 5MB</div>
           </div>
-          <input type="file" id="file-input" accept=".csv" style="display:none">
+          <input type="file" id="file-input" accept=".csv"  class="hidden">
 
           <!-- Schema diff result — inline feedback, KHÔNG toast -->
-          <div id="schema-diff-result" style="display:none;margin-top:12px"></div>
+          <div id="schema-diff-result"  class="g-style-4"></div>
 
           <!-- Preview -->
-          <div id="csv-preview" style="display:none;margin-top:14px">
+          <div id="csv-preview"  class="g-style-5">
             <div class="oms-label mb-2">Xem truoc (5 dong dau)</div>
             <div class="card-scroll card">
               <table class="oms-table" id="preview-table"></table>
@@ -564,7 +688,7 @@
           </div>
 
           <!-- Actions -->
-          <div id="import-actions" class="flex gap-3 mt-5" style="display:none">
+          <div id="import-actions" class="flex gap-3 mt-5 hidden" >
             <button class="btn-secondary" onclick="resetImport()">
               <i data-lucide="x"></i> Huy
             </button>
@@ -579,7 +703,7 @@
       <div id="view-leads" class="view">
         <div class="flex items-center gap-3 mb-1">
           <div>
-            <div class="page-title">Chot Don</div>
+            <div class="page-title">Chốt Đơn</div>
             <div class="page-sub" id="leads-meta">—</div>
           </div>
           <div class="flex-1"></div>
@@ -589,18 +713,18 @@
         <div class="filter-bar">
           <div class="search-wrap">
             <i data-lucide="search"></i>
-            <input id="leads-search" class="oms-input" placeholder="Tim ten, SDT..." oninput="debounceSearch()">
+            <input id="leads-search" class="oms-input" placeholder="Tìm tên, SĐT..." oninput="debounceSearch()">
           </div>
           <!-- Status filter via Shoelace -->
-          <sl-select id="leads-status-filter" size="small" placeholder="Tat ca trang thai" clearable style="width:180px">
+          <sl-select id="leads-status-filter" size="small" placeholder="Tất cả trạng thái" clearable  class="g-style-1">
             <sl-option value="NEW">Moi</sl-option>
             <sl-option value="CALL_1">Goi L1</sl-option>
             <sl-option value="CALL_2">Goi L2</sl-option>
             <sl-option value="CALL_3">Goi L3</sl-option>
-            <sl-option value="CONFIRMED">Da chot</sl-option>
-            <sl-option value="FAILED">That bai</sl-option>
+            <sl-option value="CONFIRMED">Đã chốt</sl-option>
+            <sl-option value="FAILED">Thất bại</sl-option>
           </sl-select>
-          <sl-select id="leads-pagesize" size="small" value="10" style="width:110px">
+          <sl-select id="leads-pagesize" size="small" value="10"  class="g-style-6">
             <sl-option value="10">10 / trang</sl-option>
             <sl-option value="30">30 / trang</sl-option>
             <sl-option value="50">50 / trang</sl-option>
@@ -611,9 +735,9 @@
         </div>
 
         <!-- Bulk bar -->
-        <div id="bulk-bar" class="flex items-center gap-3 mb-3 px-1 py-2 rounded-md" style="display:none;background:var(--accent-lt)">
+        <div id="bulk-bar" class="flex items-center gap-3 mb-3 px-1 py-2 rounded-md g-style-7" >
           <input type="checkbox" id="check-all-th" onchange="toggleAllSelection(this)">
-          <span class="text-xs" style="color:var(--accent)"><span id="bulk-count">0</span> duoc chon</span>
+          <span class="text-xs" class="tc-accent"><span id="bulk-count">0</span> được chọn</span>
           <button class="btn-primary btn-sm ml-auto" onclick="exportSelected()">
             <i data-lucide="download"></i> Export Excel
           </button>
@@ -624,32 +748,32 @@
             <table class="oms-table">
               <thead>
                 <tr>
-                  <th style="width:36px"><input type="checkbox" id="check-all-cb" onchange="toggleAllSelection(this)"></th>
+                  <th  class="g-style-8"><input type="checkbox" id="check-all-cb" onchange="toggleAllSelection(this)"></th>
                   <th class="sortable-th" onclick="setSortLeads('Người mua')">
                     Khach hang <span class="sort-icon" data-col="Người mua"></span>
                   </th>
-                  <th>San pham</th>
-                  <th>Dia chi</th>
+                  <th>Sản phẩm</th>
+                  <th>Địa chỉ</th>
                   <th class="sortable-th" onclick="setSortLeads('_cod')">
                     Thu ho <span class="sort-icon" data-col="_cod"></span>
                   </th>
                   <th class="sortable-th" onclick="setSortLeads('_Status')">
                     Trang thai <span class="sort-icon" data-col="_Status"></span>
                   </th>
-                  <th class="sortable-th" onclick="setSortLeads('_ImportedAt')" style="width:80px">
+                  <th class="sortable-th g-style-9" onclick="setSortLeads('_ImportedAt')" >
                     Ngay <span class="sort-icon" data-col="_ImportedAt"> ↓</span>
                   </th>
-                  <th style="width:56px"></th>
+                  <th  class="g-style-10"></th>
                 </tr>
               </thead>
               <tbody id="leads-tbody">
-                <tr><td colspan="7" class="text-center py-10" style="color:var(--text-dis)">Chua co du lieu</td></tr>
+                <tr><td colspan="7" class="text-center py-10" class="tc-dis">Chua co du lieu</td></tr>
               </tbody>
             </table>
           </div>
           <div class="pagination">
             <span class="pagination-info" id="leads-pg-info">—</span>
-            <sl-select id="leads-pagesize-btm" size="small" value="10" style="width:110px">
+            <sl-select id="leads-pagesize-btm" size="small" value="10"  class="g-style-6">
               <sl-option value="10">10 / trang</sl-option>
               <sl-option value="30">30 / trang</sl-option>
               <sl-option value="50">50 / trang</sl-option>
@@ -667,24 +791,24 @@
       <!-- === ORDERS === -->
       <div id="view-orders" class="view">
         <div class="mb-5">
-          <div class="page-title">Xuat Don</div>
-          <div class="page-sub">Don CONFIRMED — san sang export</div>
+          <div class="page-title">Xuất Đơn</div>
+          <div class="page-sub">Đơn CONFIRMED — sẵn sàng export</div>
         </div>
 
         <div class="filter-bar">
           <button class="btn-secondary btn-sm" onclick="loadOrders(AppState.ordersCurrentPage)">
-            <i data-lucide="refresh-cw"></i> Tai lai
+            <i data-lucide="refresh-cw"></i> Tải lại
           </button>
-          <sl-select id="orders-pagesize" size="small" value="10" style="width:110px">
+          <sl-select id="orders-pagesize" size="small" value="10"  class="g-style-6">
             <sl-option value="10">10 / trang</sl-option>
             <sl-option value="30">30 / trang</sl-option>
             <sl-option value="50">50 / trang</sl-option>
           </sl-select>
           <div class="flex-1"></div>
-          <div class="flex items-center gap-1" style="background:var(--bg-sec);padding:4px;border-radius:6px;border:1px solid var(--border)">
-            <sl-select id="orders-shipping-sel" size="small" placeholder="Chon Goi Van Chuyen" style="width:160px;--sl-input-border-width:0;--sl-input-background-color:transparent"></sl-select>
-            <button class="btn-secondary btn-sm" onclick="navigateTo('settings');switchSettingsTab('shipping')" title="Quan ly Goi Van Chuyen" style="padding:0 6px;height:28px">
-              <i data-lucide="settings" style="width:14px;height:14px"></i>
+          <div class="flex items-center gap-1 g-style-11" >
+            <sl-select id="orders-shipping-sel" size="small" placeholder="Chọn Gói Vận Chuyển"  class="g-style-12"></sl-select>
+            <button class="btn-secondary btn-sm g-style-13" onclick="navigateTo('settings');switchSettingsTab('shipping')" title="Quản lý Gói Vận Chuyển" >
+              <i data-lucide="settings"  class="icon-14"></i>
             </button>
           </div>
           <button id="btn-export-orders" class="btn-primary btn-sm" onclick="exportOrdersConfirmed()" disabled>
@@ -697,25 +821,25 @@
             <table class="oms-table">
               <thead>
                 <tr>
-                  <th style="width:36px"><input type="checkbox" id="orders-check-all" onchange="toggleOrdersAll()"></th>
+                  <th  class="g-style-8"><input type="checkbox" id="orders-check-all" onchange="toggleOrdersAll()"></th>
                   <th>Khach hang</th>
                   <th>SKU</th>
                   <th>Qty</th>
-                  <th>Thu ho</th>
-                  <th>Dia chi</th>
-                  <th>Import luc</th>
+                  <th>Thu hộ</th>
+                  <th>Địa chỉ</th>
+                  <th>Import lúc</th>
                   <th>Export</th>
                 </tr>
               </thead>
               <tbody id="orders-tbody">
-                <tr><td colspan="8" class="text-center py-10" style="color:var(--text-dis)">Dang tai...</td></tr>
+                <tr><td colspan="8" class="text-center py-10" class="tc-dis">Dang tai...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
         <div class="pagination mt-4">
           <span class="pagination-info" id="orders-pg-info">—</span>
-          <sl-select id="orders-pagesize-btm" size="small" value="10" style="width:110px">
+          <sl-select id="orders-pagesize-btm" size="small" value="10"  class="g-style-6">
             <sl-option value="10">10 / trang</sl-option>
             <sl-option value="30">30 / trang</sl-option>
             <sl-option value="50">50 / trang</sl-option>
@@ -732,40 +856,40 @@
       <!-- === SETTINGS 5-TAB ADMIN PANEL === -->
       <div id="view-settings" class="view">
         <div class="mb-5">
-          <div class="page-title">Cai Dat</div>
+          <div class="page-title">Cài Đặt</div>
         </div>
 
-        <div class="mode-tabs mb-6" style="flex-wrap:wrap">
+        <div class="mode-tabs mb-6 g-style-14" >
           <button id="stab-connection" class="mode-tab active" onclick="switchSettingsTab('connection')">
-            <i data-lucide="plug"></i> Ket noi
+            <i data-lucide="plug"></i> Kết nối
           </button>
           <button id="stab-brands" class="mode-tab" onclick="switchSettingsTab('brands')">
             <i data-lucide="tag"></i> Brands
           </button>
           <button id="stab-products" class="mode-tab" onclick="switchSettingsTab('products')">
-            <i data-lucide="package"></i> San pham
+            <i data-lucide="package"></i> Sản phẩm
           </button>
           <button id="stab-sources" class="mode-tab" onclick="switchSettingsTab('sources')">
-            <i data-lucide="refresh-cw"></i> Nguon Du Lieu
+            <i data-lucide="refresh-cw"></i> Nguồn Dữ Liệu
           </button>
           <button id="stab-shipping" class="mode-tab" onclick="switchSettingsTab('shipping')">
-            <i data-lucide="truck"></i> Goi Van Chuyen
+            <i data-lucide="truck"></i> Gói Vận Chuyển
           </button>
         </div>
 
         <!-- ─── TAB: CONNECTION ─── -->
-        <div id="spanel-connection" style="max-width:580px">
-          <div id="current-sheet-card" class="card mb-6" style="display:none">
+        <div id="spanel-connection"  class="g-style-15">
+          <div id="current-sheet-card" class="card mb-6 hidden" >
             <div class="px-4 py-3 flex items-center gap-3">
-              <div style="background:var(--s-done-bg);color:var(--s-done);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                <i data-lucide="database" style="width:20px;height:20px"></i>
+              <div  class="g-style-16">
+                <i data-lucide="database"  class="icon-20"></i>
               </div>
               <div class="flex-1">
-                <div class="text-xs font-medium uppercase tracking-wider mb-1" style="color:var(--text-sec)">Database hien tai</div>
+                <div class="text-xs font-medium uppercase tracking-wider mb-1" class="tc-sec">Database hiện tại</div>
                 <div class="flex items-center gap-2">
-                  <span id="current-sheet-name" class="font-semibold text-sm" style="color:var(--text-pri)"></span>
-                  <a id="current-sheet-link" href="#" target="_blank" style="color:var(--accent)">
-                    <i data-lucide="external-link" style="width:14px;height:14px"></i>
+                  <span id="current-sheet-name" class="font-semibold text-sm" class="tc-pri"></span>
+                  <a id="current-sheet-link" href="#" target="_blank" class="tc-accent">
+                    <i data-lucide="external-link"  class="icon-14"></i>
                   </a>
                 </div>
               </div>
@@ -774,26 +898,26 @@
           </div>
 
           <div class="mb-8">
-            <div class="text-sm font-semibold mb-3 pb-2" style="border-bottom:1px solid var(--border)">Ket noi Google Sheets</div>
+            <div class="text-sm font-semibold mb-3 pb-2 g-style-17" >Kết nối Google Sheets</div>
             <div class="mode-tabs">
               <button id="tab-direct" class="mode-tab active" onclick="switchSheetTab('direct')"><i data-lucide="plug"></i> Sheet ID truc tiep</button>
               <button id="tab-clone" class="mode-tab" onclick="switchSheetTab('clone')"><i data-lucide="copy"></i> Clone tu Sheet mau</button>
             </div>
             <div id="panel-direct">
-              <label class="oms-label">Sheet ID hoac URL</label>
+              <label class="oms-label">Sheet ID hoặc URL</label>
               <div class="flex gap-2 mb-2">
-                <input id="direct-url-input" class="oms-input" placeholder="ID hoac https://docs.google.com/spreadsheets/d/...">
-                <button id="btn-direct-connect" class="btn-primary" onclick="doDirectConnect()" style="white-space:nowrap;flex-shrink:0">
-                  <i data-lucide="plug"></i> Ket noi
+                <input id="direct-url-input" class="oms-input" placeholder="ID hoặc https://docs.google.com/spreadsheets/d/...">
+                <button id="btn-direct-connect" class="btn-primary whitespace-nowrap shrink-0" onclick="doDirectConnect()" >
+                  <i data-lucide="plug"></i> Kết nối
                 </button>
               </div>
-              <div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Du lieu ghi <strong>truc tiep</strong> vao sheet nay.</span></div>
+              <div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Dữ liệu ghi <strong>trực tiếp</strong> vào sheet này.</span></div>
             </div>
-            <div id="panel-clone" style="display:none">
-              <label class="oms-label">URL Sheet mau</label>
+            <div id="panel-clone"  class="hidden">
+              <label class="oms-label">URL Sheet mẫu</label>
               <div class="flex gap-2 mb-2">
                 <input id="clone-url-input" class="oms-input" placeholder="https://docs.google.com/spreadsheets/d/...">
-                <button id="btn-clone-connect" class="btn-primary" onclick="doCloneConnect()" style="white-space:nowrap;flex-shrink:0">
+                <button id="btn-clone-connect" class="btn-primary whitespace-nowrap shrink-0" onclick="doCloneConnect()" >
                   <i data-lucide="copy"></i> Clone
                 </button>
               </div>
@@ -801,37 +925,37 @@
             </div>
           </div>
 
-          <div id="sheets-init-result" style="display:none;margin-top:24px">
-            <div class="text-sm font-semibold mb-3 pb-2" style="border-bottom:1px solid var(--border)">Ket qua khoi tao sheets</div>
+          <div id="sheets-init-result"  class="g-style-18">
+            <div class="text-sm font-semibold mb-3 pb-2 g-style-17" >Kết quả khởi tạo sheets</div>
             <div id="sheets-init-list" class="text-sm"></div>
           </div>
 
           <!-- Master Location Import -->
           <div class="mb-2 mt-8">
-            <div class="text-sm font-semibold mb-1 pb-2" style="border-bottom:1px solid var(--border)">Du lieu Dia chi (Master Location)</div>
-            <div class="text-xs mb-3" style="color:var(--text-sec)">
-              Import file <strong>Template_Import_OR quan huyen.csv</strong> (10.7K dong) de parser tu dong tach Tinh/Huyen/Xa tu dia chi. Chi can import 1 lan.
+            <div class="text-sm font-semibold mb-1 pb-2 g-style-17" >Dữ liệu Địa chỉ (Master Location)</div>
+            <div class="text-xs mb-3" class="tc-sec">
+              Import file <strong>Template_Import_OR quan huyen.csv</strong> (10.7K dòng) để parser tự động tách Tỉnh/Huyện/Xã từ địa chỉ. Chỉ cần import 1 lần.
             </div>
-            <div id="master-loc-status" class="inline-feedback info mb-3" style="display:none">
+            <div id="master-loc-status" class="inline-feedback info mb-3 hidden" >
               <i data-lucide="map-pin"></i><span id="master-loc-text">Chua co du lieu</span>
             </div>
             <div class="flex gap-2 items-center flex-wrap">
-              <label class="btn-secondary btn-sm" style="cursor:pointer">
-                <i data-lucide="upload"></i> Chon file CSV
-                <input type="file" id="master-loc-file" accept=".csv" style="display:none" onchange="handleMasterLocFile(this)">
+              <label class="btn-secondary btn-sm g-style-19" >
+                <i data-lucide="upload"></i> Chọn file CSV
+                <input type="file" id="master-loc-file" accept=".csv"  onchange="handleMasterLocFile(this)" class="hidden">
               </label>
-              <button id="btn-import-master-loc" class="btn-primary btn-sm" onclick="doImportMasterLocation()" style="display:none">
+              <button id="btn-import-master-loc" class="btn-primary btn-sm hidden" onclick="doImportMasterLocation()" >
                 <i data-lucide="database"></i> Import vao Sheet
               </button>
-              <span id="master-loc-filename" class="text-xs" style="color:var(--text-sec)"></span>
+              <span id="master-loc-filename" class="text-xs" class="tc-sec"></span>
             </div>
           </div>
         </div>
 
         <!-- ─── TAB: BRANDS ─── -->
-        <div id="spanel-brands" style="display:none;max-width:700px">
+        <div id="spanel-brands"  class="g-style-20">
           <div class="flex items-center gap-3 mb-4">
-            <div class="text-sm font-semibold" style="flex:1">Quan ly Brands</div>
+            <div class="text-sm font-semibold flex-1" >Quản lý Brands</div>
             <button class="btn-primary btn-sm" onclick="openAddBrandDialog()">
               <i data-lucide="plus"></i> Them Brand
             </button>
@@ -839,20 +963,20 @@
           <div class="card">
             <div class="card-scroll">
               <table class="oms-table">
-                <thead><tr><th>Code</th><th>Ten</th><th>Ma Kho</th><th>Partner</th><th>BizType</th><th>Trang thai</th><th>Thaotac</th></tr></thead>
-                <tbody id="brands-table-body"><tr><td colspan="7" class="text-center py-6" style="color:var(--text-dis)">Dang tai...</td></tr></tbody>
+                <thead><tr><th>Code</th><th>Tên</th><th>Mã Kho</th><th>Partner</th><th>BizType</th><th>Trang thai</th><th>Thao tác</th></tr></thead>
+                <tbody id="brands-table-body"><tr><td colspan="7" class="text-center py-6" class="tc-dis">Dang tai...</td></tr></tbody>
               </table>
             </div>
           </div>
         </div>
 
         <!-- ─── TAB: PROFILES (HIDDEN — merged into Sources) ─── -->
-        <div id="spanel-profiles" style="display:none"></div>
+        <div id="spanel-profiles"  class="hidden"></div>
 
         <!-- ─── TAB: PRODUCTS ─── -->
-        <div id="spanel-products" style="display:none;max-width:800px">
+        <div id="spanel-products"  class="g-style-21">
           <div class="flex items-center gap-3 mb-4 flex-wrap">
-            <sl-select id="product-brand-sel" size="small" placeholder="Chon Brand" style="width:160px">
+            <sl-select id="product-brand-sel" size="small" placeholder="Chọn Brand"  class="g-style-3">
             </sl-select>
             <button class="btn-secondary btn-sm" onclick="downloadProductTemplate()">
               <i data-lucide="download"></i> Tai file mau
@@ -863,22 +987,22 @@
             <button class="btn-primary btn-sm" onclick="openAddProductDialog()">
               <i data-lucide="plus"></i> Them SKU
             </button>
-            <span id="products-count" style="font-size:12px;color:var(--text-sec);margin-left:auto"></span>
+            <span id="products-count" class="fs-12 tc-sec ml-auto"></span>
           </div>
           <div class="card">
             <div class="card-scroll">
               <table class="oms-table">
                 <thead><tr><th>SKU</th><th>Ten SP</th><th>Model</th><th>Mau</th><th>Size</th><th>Gia</th></tr></thead>
-                <tbody id="products-table-body"><tr><td colspan="6" class="text-center py-6" style="color:var(--text-dis)">Chon brand de xem</td></tr></tbody>
+                <tbody id="products-table-body"><tr><td colspan="6" class="text-center py-6" class="tc-dis">Chọn brand để xem</td></tr></tbody>
               </table>
             </div>
           </div>
         </div>
 
         <!-- ─── TAB: SHIPPING PACKAGES ─── -->
-        <div id="spanel-shipping" style="display:none;max-width:700px">
+        <div id="spanel-shipping"  class="g-style-20">
           <div class="flex items-center gap-3 mb-4">
-            <div class="text-sm font-semibold" style="flex:1">Quan ly Goi Van Chuyen</div>
+            <div class="text-sm font-semibold flex-1" >Quản lý Gói Vận Chuyển</div>
             <button class="btn-primary btn-sm" onclick="openAddShippingDialog()">
               <i data-lucide="plus"></i> Them Goi Moi
             </button>
@@ -886,27 +1010,27 @@
           <div class="card">
             <div class="card-scroll">
               <table class="oms-table">
-                <thead><tr><th>Code</th><th>Ten goi (Name)</th><th>Trang thai</th><th>Thaotac</th></tr></thead>
-                <tbody id="shipping-table-body"><tr><td colspan="4" class="text-center py-6" style="color:var(--text-dis)">Dang tai...</td></tr></tbody>
+                <thead><tr><th>Code</th><th>Tên gói (Name)</th><th>Trang thai</th><th>Thao tác</th></tr></thead>
+                <tbody id="shipping-table-body"><tr><td colspan="4" class="text-center py-6" class="tc-dis">Dang tai...</td></tr></tbody>
               </table>
             </div>
           </div>
         </div>
 
         <!-- ─── TAB: SOURCES (Nguồn Dữ Liệu — merged with Profiles) ─── -->
-        <div id="spanel-sources" style="display:none;max-width:900px">
+        <div id="spanel-sources"  class="g-style-23">
           <!-- Auto Sync card -->
           <div class="card mb-4 px-4 py-3 flex items-center gap-4">
             <div>
-              <div class="text-sm font-semibold" style="color:var(--text-pri)">Auto Sync</div>
-              <div class="text-xs" style="color:var(--text-sec)">Trigger chay moi 1 gio (syncAllSources)</div>
+              <div class="text-sm font-semibold" class="tc-pri">Auto Sync</div>
+              <div class="text-xs" class="tc-sec">Trigger chạy mỗi 5 phút (syncAllSources)</div>
             </div>
-            <div id="trigger-badge" class="status-badge" data-status="NEW" style="margin-left:auto">Dang kiem tra...</div>
+            <div id="trigger-badge" class="status-badge g-style-24" data-status="NEW" >Đang kiểm tra...</div>
             <button id="btn-trigger-toggle" class="btn-secondary btn-sm" onclick="toggleSyncTrigger()">...</button>
           </div>
 
           <div class="flex items-center gap-3 mb-4">
-            <div class="text-sm font-semibold" style="flex:1">Nguon Du Lieu</div>
+            <div class="text-sm font-semibold flex-1" >Nguồn Dữ Liệu</div>
             <button class="btn-secondary btn-sm" onclick="openNewProfileDialog()">
               <i data-lucide="plus"></i> Profile moi
             </button>
@@ -921,57 +1045,57 @@
           <div class="card">
             <div class="card-scroll">
               <table class="oms-table">
-                <thead><tr><th>Ten nguon</th><th>Brand</th><th>Tab</th><th>Profile</th><th>Trang thai</th><th>Sync cuoi</th><th>Rows</th><th>Hanh dong</th></tr></thead>
-                <tbody id="sources-table-body"><tr><td colspan="8" class="text-center py-6" style="color:var(--text-dis)">Chua co nguon nao</td></tr></tbody>
+                <thead><tr><th>Tên nguồn</th><th>Brand</th><th>Tab</th><th>Profile</th><th>Trang thai</th><th>Sync cuối</th><th>Rows</th><th>Hành động</th></tr></thead>
+                <tbody id="sources-table-body"><tr><td colspan="8" class="text-center py-6" class="tc-dis">Chưa có nguồn nào</td></tr></tbody>
               </table>
             </div>
           </div>
 
           <!-- Profiles chua co nguon (hien thi tu dong) -->
-          <div id="orphaned-profiles-section" class="card mt-4 px-4 py-3" style="display:none;margin-top:12px">
-            <div class="text-sm font-semibold mb-2" style="color:var(--text-sec)">&#9888; Profiles chua duoc gan nguon dong bo</div>
+          <div id="orphaned-profiles-section" class="card mt-4 px-4 py-3 g-style-4" >
+            <div class="text-sm font-semibold mb-2" class="tc-sec">&#9888; Profiles chua duoc gan nguon dong bo</div>
             <div id="orphaned-profiles-list"></div>
           </div>
 
           <!-- Inline Profile Mapping Editor (hien khi click 'Xem Mapping') -->
-          <div id="inline-mapping-section" style="display:none;margin-top:16px">
+          <div id="inline-mapping-section"  class="g-style-25">
             <div class="card">
-              <div class="px-4 py-3 flex items-center gap-3 border-b" style="border-color:var(--border)">
-                <i data-lucide="git-branch" style="width:16px;height:16px;color:var(--accent)"></i>
+              <div class="px-4 py-3 flex items-center gap-3 border-b g-style-26" >
+                <i data-lucide="git-branch"  class="g-style-27"></i>
                 <span class="text-sm font-semibold" id="inline-mapping-title">Mapping: —</span>
-                <div style="flex:1"></div>
-                <button class="btn-secondary btn-sm" onclick="applyAutoMap()" title="Tu dong de xuat mapping" style="color:var(--accent);border-color:var(--accent)">
+                <div  class="flex-1"></div>
+                <button class="btn-secondary btn-sm g-style-28" onclick="applyAutoMap()" title="Tự động đề xuất mapping" >
                   <i data-lucide="wand-2"></i> Tu dong map
                 </button>
-                <button class="btn-secondary btn-sm" id="btn-edit-profile" onclick="renameCurrentProfile()" title="Doi ten">
+                <button class="btn-secondary btn-sm" id="btn-edit-profile" onclick="renameCurrentProfile()" title="Đổi tên">
                   <i data-lucide="edit-2"></i>
                 </button>
-                <button class="btn-secondary btn-sm" id="btn-delete-profile" onclick="deleteCurrentProfile()" title="Xoa">
+                <button class="btn-secondary btn-sm" id="btn-delete-profile" onclick="deleteCurrentProfile()" title="Xóa">
                   <i data-lucide="trash-2"></i>
                 </button>
                 <button class="btn-primary btn-sm" onclick="saveProfileMappings()" id="btn-save-mappings">
                   <i data-lucide="save"></i> Luu (bump version)
                 </button>
-                <button class="btn-secondary btn-sm" onclick="closeInlineMappingEditor()" title="Dong">
+                <button class="btn-secondary btn-sm" onclick="closeInlineMappingEditor()" title="Đóng">
                   <i data-lucide="x"></i>
                 </button>
               </div>
-              <div class="px-4 py-2 border-b" style="border-color:var(--border);font-size:12px;color:var(--text-sec)">
-                <strong>Keo-tha</strong> cac hang de sap xep thu tu. 
-                Version: <span id="profile-version-badge" style="color:var(--accent);font-weight:600"></span>
+              <div class="px-4 py-2 border-b g-style-29" >
+                <strong>Kéo-thả</strong> cac hang de sap xep thu tu. 
+                Version: <span id="profile-version-badge"  class="g-style-30"></span>
               </div>
-              <div class="card-scroll" style="max-height:380px">
+              <div class="card-scroll g-style-31" >
                 <table class="oms-table" id="mapping-table">
                   <thead>
                     <tr>
-                      <th style="width:32px"></th>
-                      <th style="width:28px" title="Do tin cay tu dong map">≈</th>
-                      <th>Cot nguon (CSV)</th>
-                      <th>Cot dich (Target)</th>
+                      <th  class="g-style-32"></th>
+                      <th  title="Do tin cay tu dong map" class="g-style-33">≈</th>
+                      <th>Cột nguồn (CSV)</th>
+                      <th>Cột đích (Target)</th>
                       <th>Transform</th>
-                      <th>Bat buoc</th>
-                      <th>Mac dinh</th>
-                      <th style="width:40px"></th>
+                      <th>Bắt buộc</th>
+                      <th>Mặc định</th>
+                      <th  class="g-style-34"></th>
                     </tr>
                   </thead>
                   <tbody id="mapping-tbody"></tbody>
@@ -992,36 +1116,36 @@
   </div>
 
   <!-- ==================== DIALOGS ==================== -->
-  <sl-dialog id="dlg-brand" label="Brand" class="dialog-overview" style="--width:480px">
+  <sl-dialog id="dlg-brand" label="Brand" class="dialog-overview g-style-35" >
     <div class="mb-4">
-      <label class="oms-label">Brand Code <span style="color:red">*</span></label>
-      <input type="text" id="dlg-brand-code" class="oms-input" placeholder="Viet hoa, khong dau. VD: TNK">
+      <label class="oms-label">Brand Code <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-brand-code" class="oms-input" placeholder="Viết hoa, không dấu. VD: TNK">
     </div>
     <div class="mb-4">
-      <label class="oms-label">Ten Brand <span style="color:red">*</span></label>
-      <input type="text" id="dlg-brand-name" class="oms-input" placeholder="Ten hien thi">
+      <label class="oms-label">Tên Brand <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-brand-name" class="oms-input" placeholder="Tên hiển thị">
     </div>
     <!-- OR Export Defaults -->
-    <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:4px">
-      <div class="text-sm font-semibold mb-3" style="color:var(--accent)">⚙ OR Export Defaults</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div  class="g-style-36">
+      <div class="text-sm font-semibold mb-3" class="tc-accent">⚙ OR Export Defaults</div>
+      <div  class="g-style-37">
         <div>
-          <label class="oms-label">Mã kho <span style="color:red">*</span></label>
+          <label class="oms-label">Mã kho <span  class="text-danger">*</span></label>
           <input type="text" id="dlg-brand-makho" class="oms-input" placeholder="VD: KQ7">
         </div>
         <div>
-          <label class="oms-label">BizType <span style="color:red">*</span></label>
+          <label class="oms-label">BizType <span  class="text-danger">*</span></label>
           <select id="dlg-brand-biztype" class="oms-input">
             <option value="B2C">B2C</option>
             <option value="B2B">B2B</option>
           </select>
         </div>
         <div>
-          <label class="oms-label">Gói vận chuyển <span style="color:red">*</span></label>
-          <sl-select id="dlg-brand-shipping" size="small" style="width:100%;--sl-input-height:36px"></sl-select>
+          <label class="oms-label">Gói vận chuyển <span  class="text-danger">*</span></label>
+          <sl-select id="dlg-brand-shipping" size="small"  class="g-style-38"></sl-select>
         </div>
         <div>
-          <label class="oms-label">Độ ưu tiên <span style="color:red">*</span></label>
+          <label class="oms-label">Độ ưu tiên <span  class="text-danger">*</span></label>
           <select id="dlg-brand-priority" class="oms-input">
             <option value="1">1 - Bình thường</option>
             <option value="2">2 - Cao</option>
@@ -1029,14 +1153,14 @@
           </select>
         </div>
         <div>
-          <label class="oms-label">Lấy tại kho <span style="color:red">*</span></label>
+          <label class="oms-label">Lấy tại kho <span  class="text-danger">*</span></label>
           <select id="dlg-brand-pickupwh" class="oms-input">
             <option value="YES">YES</option>
             <option value="NO">NO</option>
           </select>
         </div>
         <div>
-          <label class="oms-label">Người trả cước <span style="color:red">*</span></label>
+          <label class="oms-label">Người trả cước <span  class="text-danger">*</span></label>
           <select id="dlg-brand-payer" class="oms-input">
             <option value="1">1 - Người gửi</option>
             <option value="2">2 - Người nhận</option>
@@ -1048,30 +1172,30 @@
     <sl-button slot="footer" variant="primary" onclick="saveBrandDialog()">Luu</sl-button>
   </sl-dialog>
 
-  <sl-dialog id="dlg-product" label="Them SKU" class="dialog-overview" style="--width:480px">
+  <sl-dialog id="dlg-product" label="Thêm SKU" class="dialog-overview g-style-35" >
     <div class="mb-4">
-      <label class="oms-label">SKU <span style="color:red">*</span></label>
+      <label class="oms-label">SKU <span  class="text-danger">*</span></label>
       <input type="text" id="dlg-prod-sku" class="oms-input" placeholder="VD: TNK001BL">
     </div>
     <div class="mb-4">
-      <label class="oms-label">Ten san pham <span style="color:red">*</span></label>
-      <input type="text" id="dlg-prod-name" class="oms-input" placeholder="VD: Ao thun TNK mau xanh">
+      <label class="oms-label">Tên sản phẩm <span  class="text-danger">*</span></label>
+      <input type="text" id="dlg-prod-name" class="oms-input" placeholder="VD: Áo thun TNK màu xanh">
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" class="mb-4">
+    <div  class="mb-4 g-style-37">
       <div>
-        <label class="oms-label">Model Code <span style="color:red">*</span></label>
+        <label class="oms-label">Model Code <span  class="text-danger">*</span></label>
         <input type="text" id="dlg-prod-model" class="oms-input" placeholder="VD: TNK001">
       </div>
       <div>
-        <label class="oms-label">Size <span style="color:red">*</span></label>
+        <label class="oms-label">Size <span  class="text-danger">*</span></label>
         <input type="text" id="dlg-prod-size" class="oms-input" placeholder="VD: L">
       </div>
       <div>
-        <label class="oms-label">Color Keywords <span style="color:red">*</span></label>
+        <label class="oms-label">Color Keywords <span  class="text-danger">*</span></label>
         <input type="text" id="dlg-prod-color" class="oms-input" placeholder="VD: xanh, blue">
       </div>
       <div>
-        <label class="oms-label">Gia (VND) <span style="color:red">*</span></label>
+        <label class="oms-label">Giá (VND) <span  class="text-danger">*</span></label>
         <input type="number" id="dlg-prod-price" class="oms-input" placeholder="VD: 250000">
       </div>
     </div>
@@ -1079,25 +1203,25 @@
     <sl-button slot="footer" variant="primary" onclick="saveProductDialog()">Luu</sl-button>
   </sl-dialog>
 
-  <sl-dialog id="dlg-profile" label="Tao Profile Moi" style="--width:520px">
+  <sl-dialog id="dlg-profile" label="Tạo Profile Mới"  class="g-style-39">
     <div class="mb-4">
       <label class="oms-label">Brand</label>
-      <sl-select id="dlg-profile-brand" size="small" placeholder="Chon Brand" style="width:100%"></sl-select>
+      <sl-select id="dlg-profile-brand" size="small" placeholder="Chọn Brand"  class="g-style-40"></sl-select>
     </div>
     <div class="mb-4">
       <label class="oms-label">Ten Profile</label>
       <input type="text" id="dlg-profile-name" class="oms-input" placeholder="VD: LadiPage, TikTok">
     </div>
-    <div class="mb-3" style="font-size:12px;color:var(--text-sec);font-weight:600">Lay cot tu du lieu mau (tuy chon):</div>
-    <sl-tab-group id="dlg-profile-src-type" style="margin-bottom:16px">
+    <div class="mb-3 g-style-41" >Lay cot tu du lieu mau (tuy chon):</div>
+    <sl-tab-group id="dlg-profile-src-type"  class="g-style-42">
       <sl-tab slot="nav" panel="tab-url">URL Sheet</sl-tab>
       <sl-tab slot="nav" panel="tab-csv">Upload CSV</sl-tab>
-      <sl-tab slot="nav" panel="tab-manual">Thu cong</sl-tab>
+      <sl-tab slot="nav" panel="tab-manual">Thủ công</sl-tab>
       <sl-tab-panel name="tab-url">
         <div class="flex gap-2 mt-2">
-          <input type="text" id="dlg-profile-sheet-url" class="oms-input" style="flex:1" placeholder="Paste Google Sheet URL">
-          <sl-select id="dlg-profile-sheet-tab" size="small" style="width:130px" placeholder="Chon tab"></sl-select>
-          <button class="btn-secondary btn-sm" onclick="fetchProfileSheetTabs()">Lay tab</button>
+          <input type="text" id="dlg-profile-sheet-url" class="oms-input flex-1"  placeholder="Paste Google Sheet URL">
+          <sl-select id="dlg-profile-sheet-tab" size="small"  placeholder="Chọn tab" class="g-style-43"></sl-select>
+          <button class="btn-secondary btn-sm" onclick="fetchProfileSheetTabs()">Lấy tab</button>
         </div>
         <div class="mt-2">
           <button class="btn-secondary btn-sm" onclick="fetchProfileHeadersFromSheet()"><i data-lucide="download"></i> Lay cot</button>
@@ -1105,46 +1229,46 @@
       </sl-tab-panel>
       <sl-tab-panel name="tab-csv">
         <div class="mt-2 flex gap-2 items-center">
-          <input type="file" id="dlg-profile-csv-input" accept=".csv" style="display:none" onchange="readCsvHeaders(this)">
+          <input type="file" id="dlg-profile-csv-input" accept=".csv"  onchange="readCsvHeaders(this)" class="hidden">
           <button class="btn-secondary btn-sm" onclick="document.getElementById('dlg-profile-csv-input').click()">
-            <i data-lucide="upload"></i> Chon file CSV
+            <i data-lucide="upload"></i> Chọn file CSV
           </button>
-          <span id="dlg-profile-csv-filename" style="font-size:12px;color:var(--text-sec)">Chua chon file</span>
+          <span id="dlg-profile-csv-filename"  class="fs-12 tc-sec">Chua chon file</span>
         </div>
       </sl-tab-panel>
       <sl-tab-panel name="tab-manual">
-        <p style="font-size:12px;color:var(--text-sec);margin-top:8px">Nhan "Tao moi" de vao editor va tu nhap ten cot.</p>
+        <p  class="g-style-44">Nhan "Tao moi" de vao editor va tu nhap ten cot.</p>
       </sl-tab-panel>
     </sl-tab-group>
-    <div id="dlg-profile-headers-preview" style="display:none" class="mb-3">
-      <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px">Cac cot tim thay:</div>
-      <div id="dlg-profile-headers-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <div id="dlg-profile-headers-preview"  class="mb-3 hidden">
+      <div  class="g-style-45">Cac cot tim thay:</div>
+      <div id="dlg-profile-headers-list"  class="g-style-46"></div>
     </div>
     <sl-button slot="footer" variant="default" onclick="document.getElementById('dlg-profile').hide()">Huy</sl-button>
-    <sl-button slot="footer" variant="primary" onclick="saveProfileDialog()">Tao moi</sl-button>
+    <sl-button slot="footer" variant="primary" onclick="saveProfileDialog()">Tạo mới</sl-button>
   </sl-dialog>
 
 
-  <sl-dialog id="dlg-source" label="Them Nguon Sync" style="--width: 500px;">
+  <sl-dialog id="dlg-source" label="Thêm Nguồn Sync"  class="g-style-47">
     <div class="mb-4">
       <label class="oms-label">Google Sheet URL hoac ID</label>
       <div class="flex gap-2">
-        <input type="text" id="dlg-source-url" class="oms-input" style="flex:1" placeholder="Paste URL">
-        <button class="btn-secondary" onclick="fetchSourceTabs()">Lay Tab</button>
+        <input type="text" id="dlg-source-url" class="oms-input flex-1"  placeholder="Paste URL">
+        <button class="btn-secondary" onclick="fetchSourceTabs()">Lấy Tab</button>
       </div>
     </div>
     <div class="mb-4">
       <label class="oms-label">Tab Name</label>
-      <sl-select id="dlg-source-tab" size="small" placeholder="Chon tab (nhan Lay Tab truoc)"></sl-select>
+      <sl-select id="dlg-source-tab" size="small" placeholder="Chọn tab (nhấn Lấy Tab trước)"></sl-select>
     </div>
     <div class="flex gap-4 mb-4">
-      <div style="flex:1">
+      <div  class="flex-1">
         <label class="oms-label">Brand</label>
-        <sl-select id="dlg-source-brand" size="small" placeholder="Chon Brand"></sl-select>
+        <sl-select id="dlg-source-brand" size="small" placeholder="Chọn Brand"></sl-select>
       </div>
-      <div style="flex:1">
+      <div  class="flex-1">
         <label class="oms-label">Profile</label>
-        <sl-select id="dlg-source-profile" size="small" placeholder="Chon Profile"></sl-select>
+        <sl-select id="dlg-source-profile" size="small" placeholder="Chọn Profile"></sl-select>
       </div>
     </div>
     <div class="mb-4">
@@ -1168,15 +1292,15 @@
     </button>
     <button class="bnav-item" id="bnav-leads" onclick="navigateTo('leads')">
       <i data-lucide="users"></i>
-      <span>Chot Don</span>
+      <span>Chốt Đơn</span>
     </button>
     <button class="bnav-item" id="bnav-orders" onclick="navigateTo('orders')">
       <i data-lucide="package"></i>
-      <span>Xuat</span>
+      <span>Xuất</span>
     </button>
     <button class="bnav-item" id="bnav-settings" onclick="navigateTo('settings')">
       <i data-lucide="settings"></i>
-      <span>Cai Dat</span>
+      <span>Cài Đặt</span>
     </button>
   </nav>
 </div>
@@ -1187,14 +1311,14 @@
   <div class="so-header">
     <div>
       <div class="so-title" id="so-name">—</div>
-      <div style="margin-top:3px" id="so-status-badge"></div>
+      <div  id="so-status-badge" class="g-style-48"></div>
     </div>
-    <button class="so-close-btn" onclick="closeSlideOver()" aria-label="Dong">
+    <button class="so-close-btn" onclick="closeSlideOver()" aria-label="Đóng">
       <i data-lucide="x"></i>
     </button>
   </div>
   <div class="so-body" id="so-body">
-    <div class="text-center py-10" style="color:var(--text-dis)">Dang tai...</div>
+    <div class="text-center py-10" class="tc-dis">Dang tai...</div>
   </div>
   <div class="so-footer" id="so-footer"></div>
 </aside>
@@ -1210,16 +1334,16 @@
 
 
 <!-- ===== SHIPPING PACKAGE DIALOG ===== -->
-<sl-dialog id="shipping-dialog" label="Goi Van Chuyen">
+<sl-dialog id="shipping-dialog" label="Gói Vận Chuyển">
   <input type="hidden" id="ship-id">
   <div class="mb-3">
-    <label class="oms-label">Ma Code <span style="color:red">*</span></label>
+    <label class="oms-label">Mã Code <span  class="text-danger">*</span></label>
     <input type="text" id="ship-code" class="oms-input" placeholder="VD: ALL-Seller, STD, FAST...">
-    <div class="text-xs mt-1" style="color:var(--text-sec)">Ma Code se duoc ghi truc tiep vao file export</div>
+    <div class="text-xs mt-1" class="tc-sec">Ma Code se duoc ghi truc tiep vao file export</div>
   </div>
   <div class="mb-4">
-    <label class="oms-label">Ten Goi (Name) <span style="color:red">*</span></label>
-    <input type="text" id="ship-name" class="oms-input" placeholder="VD: Giao chuan, Giao Nhanh...">
+    <label class="oms-label">Tên Gói (Name) <span  class="text-danger">*</span></label>
+    <input type="text" id="ship-name" class="oms-input" placeholder="VD: Giao chuẩn, Giao Nhanh...">
   </div>
   <div slot="footer" class="flex gap-2 justify-end">
     <button class="btn-secondary" onclick="document.getElementById('shipping-dialog').hide()">Huy</button>
@@ -1321,6 +1445,7 @@ function confirmAction(msg, onConfirm) {
 // NAVIGATION
 // ============================================================
 function navigateTo(view) {
+  localStorage.setItem('activeView', view);
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.bnav-item').forEach(n => n.classList.remove('active'));
@@ -1428,19 +1553,19 @@ function loadDashboard() {
 
       const tbody = document.getElementById('dash-recent-body');
       if (!d.recent || d.recent.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6" style="color:var(--text-dis)">Chua co du lieu</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 tc-dis" >Chua co du lieu</td></tr>';
         return;
       }
       tbody.innerHTML = d.recent.map(r => `
         <tr>
-          <td data-label="Khach hang"><strong>${escHtml(r.name)}</strong></td>
+          <td data-label="Khách hàng"><strong>${escHtml(r.name)}</strong></td>
           <td data-label="SKU">${escHtml(r.sku || '—')}</td>
           <td data-label="Trang thai">${statusBadgeHtml(r.status)}</td>
-          <td data-label="Thoi gian" style="font-size:12px;color:var(--text-sec)">${escHtml(r.at)}</td>
+          <td data-label="Thời gian"  class="fs-12 tc-sec">${escHtml(r.at)}</td>
         </tr>
       `).join('');
     },
-    onError(e) { showToast('Loi dashboard: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi dashboard: ' + e, 'error'); }
   });
 }
 
@@ -1460,8 +1585,8 @@ dropzone.addEventListener('drop', e => {
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFileSelected(fileInput.files[0]); });
 
 function handleFileSelected(file) {
-  if (!file.name.endsWith('.csv')) { showToast('Chi ho tro .csv', 'error'); return; }
-  if (file.size > 5 * 1024 * 1024) { showToast('File qua 5MB', 'error'); return; }
+  if (!file.name.endsWith('.csv')) { showToast('Chỉ hỗ trợ .csv', 'error'); return; }
+  if (file.size > 5 * 1024 * 1024) { showToast('File quá 5MB', 'error'); return; }
 
   const reader = new FileReader();
   reader.onload = e => {
@@ -1484,7 +1609,7 @@ function renderCsvPreview(csvText, maxRows) {
   for (let i = 1; i <= Math.min(maxRows, lines.length - 1); i++) {
     const vals = parseCsvLine(lines[i]);
     html += '<tr>' + vals.map(v =>
-      `<td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(v)}">${escHtml(v)}</td>`
+      `<td  title="${escHtml(v)}" class="g-style-49">${escHtml(v)}</td>`
     ).join('') + '</tr>';
   }
   html += '</tbody>';
@@ -1508,7 +1633,7 @@ function runSchemaDiff(csvText) {
   const brandCode   = document.getElementById('import-brand').value;
   const profileName = document.getElementById('import-profile').value;
   const diffDiv     = document.getElementById('schema-diff-result');
-  diffDiv.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-sec)"><span class="spinner spinner-dark"></span> Kiem tra schema...</div>';
+  diffDiv.innerHTML = '<div  class="g-style-50"><span class="spinner spinner-dark"></span> Kiem tra schema...</div>';
   diffDiv.style.display = 'block';
 
   callGAS('detectSchemaDiffFn', { brandCode, profileName, csvText }, {
@@ -1516,16 +1641,16 @@ function runSchemaDiff(csvText) {
       const d = r.data;
       let html = '';
       if (d.matched.length > 0) {
-        html += `<div class="inline-feedback success"><i data-lucide="check-circle"></i><span>Khop ${d.matched.length} cot: ${d.matched.map(escHtml).join(', ')}</span></div>`;
+        html += `<div class="inline-feedback success"><i data-lucide="check-circle"></i><span>Khớp ${d.matched.length} cột: ${d.matched.map(escHtml).join(', ')}</span></div>`;
       }
       if (d.added.length > 0) {
-        html += `<div class="inline-feedback info"><i data-lucide="info"></i><span>Cot moi (vao _Extra): ${d.added.map(escHtml).join(', ')}</span></div>`;
+        html += `<div class="inline-feedback info"><i data-lucide="info"></i><span>Cột mới (vào _Extra): ${d.added.map(escHtml).join(', ')}</span></div>`;
       }
       if (d.fuzzy && d.fuzzy.length > 0) {
-        html += `<div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Gan giong: ${d.fuzzy.map(f => `"${escHtml(f.required)}" &rarr; "${escHtml(f.suggested)}"`).join(', ')}</span></div>`;
+        html += `<div class="inline-feedback warn"><i data-lucide="alert-triangle"></i><span>Gần giống: ${d.fuzzy.map(f => `"${escHtml(f.required)}" &rarr; "${escHtml(f.suggested)}"`).join(', ')}</span></div>`;
       }
       if (d.removed.length > 0) {
-        html += `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>BLOCK: Thieu cot bat buoc: ${d.removed.map(escHtml).join(', ')}</span></div>`;
+        html += `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>BLOCK: Thiếu cột bắt buộc: ${d.removed.map(escHtml).join(', ')}</span></div>`;
         AppState._schemaOk = false;
         document.getElementById('btn-import').disabled = true;
       } else {
@@ -1536,7 +1661,7 @@ function runSchemaDiff(csvText) {
       reIcons();
     },
     onError(e) {
-      diffDiv.innerHTML = `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>Loi kiem tra: ${escHtml(e)}</span></div>`;
+      diffDiv.innerHTML = `<div class="inline-feedback error"><i data-lucide="x-circle"></i><span>Lỗi kiểm tra: ${escHtml(e)}</span></div>`;
       reIcons();
     }
   });
@@ -1548,7 +1673,7 @@ function doImport() {
   const profileName = document.getElementById('import-profile').value;
   const btn = document.getElementById('btn-import');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Dang import...';
+  btn.innerHTML = '<span class="spinner"></span> Đang import...';
 
   callGAS('importLeadsBatch', { csvText: AppState._csvText, brandCode, profileName }, {
     onSuccess(r) {
@@ -1575,7 +1700,7 @@ function resetImport() {
   document.getElementById('schema-diff-result').style.display = 'none';
   document.getElementById('import-actions').style.display     = 'none';
   fileInput.value = '';
-  dropzone.querySelector('.dropzone-text').innerHTML = 'Keo tha CSV vao day hoac <strong>Chon file</strong>';
+  dropzone.querySelector('.dropzone-text').innerHTML = 'Kéo thả CSV vào đây hoặc <strong>Chon file</strong>';
   document.getElementById('btn-import').disabled = true;
 }
 
@@ -1604,7 +1729,7 @@ function renderLeadsTable(leads, total, page) {
 
   const tbody = document.getElementById('leads-tbody');
   if (!leads || leads.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10" style="color:var(--text-dis)">Khong co leads</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 tc-dis" >Khong co leads</td></tr>';
     return;
   }
   tbody.innerHTML = leads.map(lead => {
@@ -1626,21 +1751,21 @@ function renderLeadsTable(leads, total, page) {
     const checked  = AppState.selectedLeadIds.has(id) ? 'checked' : '';
     return `<tr data-lead-id="${escHtml(id)}">
       <td><input type="checkbox" class="lead-check" value="${escHtml(id)}" ${checked}></td>
-      <td data-label="Khach hang">
-        <div style="font-weight:500">${escHtml(name)}</div>
+      <td data-label="Khách hàng">
+        <div  class="fw-500">${escHtml(name)}</div>
         <div class="phone-wrap">
-          <span style="font-size:12px;color:var(--text-sec)">${escHtml(phone)}</span>
+          <span  class="fs-12 tc-sec">${escHtml(phone)}</span>
           ${phone ? `<button class="copy-phone-btn" onclick="copyPhone(event,'${escHtml(phone)}')" title="Copy SĐT"><i data-lucide="copy"></i></button>` : ''}
         </div>
       </td>
-      <td data-label="San pham" style="display:flex;align-items:center;gap:4px">
+      <td data-label="Sản phẩm"  class="g-style-51">
         ${qty ? `<span>${escHtml(String(qty))}x</span>` : ''}
         <span>${escHtml(sku)}</span>${skuWarn}
       </td>
-      <td data-label="Dia chi" style="font-size:12px" title="${escHtml(fullAddr)}">${escHtml(fullAddr || '—')}</td>
-      <td data-label="Thu ho">${fmtVND(cod)}</td>
+      <td data-label="Địa chỉ"  title="${escHtml(fullAddr)}" class="fs-12">${escHtml(fullAddr || '—')}</td>
+      <td data-label="Thu hộ">${fmtVND(cod)}</td>
       <td data-label="Trang thai">${statusBadgeHtml(status)}</td>
-      <td data-label="Ngay" style="font-size:12px;color:var(--text-sec)">${escHtml(lead['_ImportedAt']||'')}</td>
+      <td data-label="Ngày"  class="fs-12 tc-sec">${escHtml(lead['_ImportedAt']||'')}</td>
       <td><button class="btn-secondary btn-sm view-btn" data-id="${escHtml(id)}">Xem</button></td>
     </tr>`;
   }).join('');
@@ -1725,7 +1850,7 @@ function updateBulkBar() {
 
 function exportSelected() {
   const ids = Array.from(AppState.selectedLeadIds);
-  if (ids.length === 0) { showToast('Chua chon don nao', 'warn'); return; }
+  if (ids.length === 0) { showToast('Chưa chọn đơn nào', 'warn'); return; }
   
   const sel = document.getElementById('orders-shipping-sel');
   const pkgCode = sel ? sel.value : null;
@@ -1803,68 +1928,68 @@ function renderSlideOver(lead) {
 
   document.getElementById('so-body').innerHTML = `
     <div class="so-section">
-      <div class="so-section-title">San pham</div>
+      <div class="so-section-title">Sản phẩm</div>
       ${modelCode ? `<div class="so-field"><div class="so-field-label">Model</div><div class="so-field-value">${escHtml(modelCode)}</div></div>` : ''}
       ${hasColorWarn ? `
         <div class="so-field">
-          <label class="oms-label" for="so-color-select">Mau <span style="color:var(--danger)">*</span></label>
-          <select id="so-color-select" class="oms-input" style="width:200px" onchange="autoSaveColor()">
-            <option value="">Chon mau...</option>
+          <label class="oms-label" for="so-color-select">Màu <span  class="text-danger">*</span></label>
+          <select id="so-color-select" class="oms-input g-style-52"  onchange="autoSaveColor()">
+            <option value="">Chọn màu...</option>
             <option value="OR">Cam (OR)</option>
             <option value="BL">Xanh (BL)</option>
-            <option value="BK">Den tron (BK)</option>
-            <option value="MB">Den nham (MB)</option>
+            <option value="BK">Đen trơn (BK)</option>
+            <option value="MB">Đen nhám (MB)</option>
             <option value="NV">Xanh Navy (NV)</option>
-            <option value="BR">Nau (BR)</option>
-            <option value="GY">Xam (GY)</option>
-            <option value="CR">Ca sau (CR)</option>
+            <option value="BR">Nâu (BR)</option>
+            <option value="GY">Xám (GY)</option>
+            <option value="CR">Cá sấu (CR)</option>
           </select>
           <div id="so-color-warn" class="warn-inline mt-1"><i data-lucide="alert-triangle"></i> Thieu mau — chon mau de chot don</div>
         </div>` : ''}
-      <div class="so-field"><div class="so-field-label">SKU</div><div class="so-field-value">${escHtml(sku || '(chua xac dinh)')}</div></div>
+      <div class="so-field"><div class="so-field-label">SKU</div><div class="so-field-value">${escHtml(sku || '(chưa xác định)')}</div></div>
       <div class="so-field">
-        <label class="oms-label" for="so-qty">So luong</label>
+        <label class="oms-label" for="so-qty">Số lượng</label>
         <div class="flex items-center gap-3">
-          <input id="so-qty" type="number" class="oms-input" value="${escHtml(String(qty))}" min="1" style="width:80px">
-          ${qtyFree > 0 ? `<span style="font-size:12px;color:var(--text-sec)">${escHtml(skuNote)}</span>` : ''}
+          <input id="so-qty" type="number" class="oms-input g-style-9" value="${escHtml(String(qty))}" min="1" >
+          ${qtyFree > 0 ? `<span  class="fs-12 tc-sec">${escHtml(skuNote)}</span>` : ''}
         </div>
       </div>
       <div class="so-field">
-        <label class="oms-label" for="so-cod">Thu ho (COD)</label>
+        <label class="oms-label" for="so-cod">Thu hộ (COD)</label>
         <div class="flex items-center gap-3">
-          <input id="so-cod" type="number" class="oms-input" value="${escHtml(String(cod))}" style="width:120px" onchange="autoSaveCod()">
-          <span style="font-size:12px;color:var(--text-sec)">VND</span>
+          <input id="so-cod" type="number" class="oms-input g-style-53" value="${escHtml(String(cod))}"  onchange="autoSaveCod()">
+          <span  class="fs-12 tc-sec">VND</span>
         </div>
       </div>
     </div>
 
     <div class="so-section">
-      <div class="so-section-title">Dia chi</div>
+      <div class="so-section-title">Địa chỉ</div>
       <div class="so-field">
         <div class="flex items-center gap-2 mb-1">
-          <div class="so-field-label" style="margin:0">Dia chi giao</div>
-          <button class="btn-secondary btn-sm" id="btn-parse-addr" onclick="parseAddressFromInput()" style="padding:3px 10px;font-size:11px">
-            <i data-lucide="scan-search" style="width:11px;height:11px"></i> Tach dia chi
+          <div class="so-field-label g-style-54" >Địa chỉ giao</div>
+          <button class="btn-secondary btn-sm g-style-55" id="btn-parse-addr" onclick="parseAddressFromInput()" >
+            <i data-lucide="scan-search"  class="icon-11"></i> Tach dia chi
           </button>
         </div>
-        <textarea id="so-address" class="oms-input" rows="2" style="resize:vertical;font-size:12px;line-height:1.4">${escHtml(address)}</textarea>
-        <div id="so-parse-feedback" style="display:none;font-size:11px;margin-top:4px"></div>
+        <textarea id="so-address" class="oms-input g-style-56" rows="2" >${escHtml(address)}</textarea>
+        <div id="so-parse-feedback"  class="g-style-57"></div>
       </div>
       <div class="so-addr-edit">
         <div>
-          <div class="so-field-label" style="margin-bottom:3px">Tinh/TP</div>
+          <div class="so-field-label g-style-58" >Tỉnh/TP</div>
           <select id="so-province" class="loc-select" onchange="onProvinceChange()">
             <option value="">-- Chon Tinh/TP --</option>
           </select>
         </div>
         <div>
-          <div class="so-field-label" style="margin-bottom:3px">Quan/Huyen</div>
+          <div class="so-field-label g-style-58" >Quận/Huyện</div>
           <select id="so-district" class="loc-select" onchange="onDistrictChange()" disabled>
             <option value="">-- Chon Quan/Huyen --</option>
           </select>
         </div>
         <div>
-          <div class="so-field-label" style="margin-bottom:3px">Phuong/Xa</div>
+          <div class="so-field-label g-style-58" >Phường/Xã</div>
           <select id="so-ward" class="loc-select" onchange="onWardChange()" disabled>
             <option value="">-- Chon Phuong/Xa --</option>
           </select>
@@ -1873,33 +1998,33 @@ function renderSlideOver(lead) {
     </div>
 
     <div class="so-section">
-      <div class="so-section-title">Override / Ghi chu</div>
+      <div class="so-section-title">Override / Ghi chú</div>
       <div class="so-field">
-        <div class="so-field-label">SDT</div>
+        <div class="so-field-label">SĐT</div>
         <div class="flex items-center gap-2">
-          <span style="font-size:14px;font-weight:500">${escHtml(phone)}</span>
+          <span  class="g-style-59">${escHtml(phone)}</span>
           ${phone ? `<button class="copy-inline-btn" onclick="copyInline(event,'${escHtml(phone)}')" title="Copy SĐT"><i data-lucide="copy"></i></button>` : ''}
         </div>
       </div>
       <div class="so-field">
-        <label class="oms-label" for="so-packing">Ghi chu dong goi</label>
-        <input id="so-packing" class="oms-input" value="${escHtml(packNote)}" placeholder="Ghi chu them...">
+        <label class="oms-label" for="so-packing">Ghi chú đóng gói</label>
+        <input id="so-packing" class="oms-input" value="${escHtml(packNote)}" placeholder="Ghi chú thêm...">
       </div>
     </div>
 
-    <div id="so-fail-section" style="display:none" class="so-section">
-      <div class="so-section-title">Ly do that bai</div>
-      <select id="so-fail-reason" class="oms-input mb-2" style="width:220px" onchange="toggleFailNote()">
-        <option value="">Chon ly do...</option>
-        <option value="NO_ANSWER">Khong bat may</option>
+    <div id="so-fail-section"  class="so-section hidden">
+      <div class="so-section-title">Lý do thất bại</div>
+      <select id="so-fail-reason" class="oms-input mb-2 g-style-60"  onchange="toggleFailNote()">
+        <option value="">Chọn lý do...</option>
+        <option value="NO_ANSWER">Không bắt máy</option>
         <option value="NOT_BUY">Khong mua</option>
-        <option value="HIGH_PRICE">Gia cao</option>
-        <option value="WRONG_NUMBER">Sai so dien thoai</option>
-        <option value="OTHER">Khac</option>
+        <option value="HIGH_PRICE">Giá cao</option>
+        <option value="WRONG_NUMBER">Sai số điện thoại</option>
+        <option value="OTHER">Khác</option>
       </select>
-      <div id="so-fail-note-wrap" style="display:none" class="mb-3">
+      <div id="so-fail-note-wrap"  class="mb-3 hidden">
         <label class="oms-label">Ghi chu *</label>
-        <input id="so-fail-note" class="oms-input" placeholder="Mo ta ly do cu the...">
+        <input id="so-fail-note" class="oms-input" placeholder="Mô tả lý do cụ thể...">
       </div>
       <button class="btn-danger" onclick="confirmFailed()">
         <i data-lucide="x-circle"></i> Xac nhan that bai
@@ -1907,13 +2032,13 @@ function renderSlideOver(lead) {
     </div>
 
     <!-- Status Log + _Extra -->
-    <div class="so-section" id="so-log-section" style="display:none">
-      <div class="so-section-title">Lich su trang thai</div>
-      <div id="so-status-log" style="font-size:12px"></div>
+    <div class="so-section hidden" id="so-log-section" >
+      <div class="so-section-title">Lịch sử trạng thái</div>
+      <div id="so-status-log"  class="fs-12"></div>
     </div>
-    <details class="so-section" style="display:none" id="so-extra-section">
-      <summary style="cursor:pointer;font-size:12px;color:var(--text-sec);user-select:none">Du lieu Extra (_Extra)</summary>
-      <pre id="so-extra-json" style="font-size:11px;overflow:auto;max-height:120px;background:var(--bg-3);border-radius:6px;padding:8px;margin-top:6px;word-break:break-all;white-space:pre-wrap"></pre>
+    <details class="so-section hidden"  id="so-extra-section">
+      <summary  class="g-style-61">Du lieu Extra (_Extra)</summary>
+      <pre id="so-extra-json"  class="g-style-62"></pre>
     </details>
   `;
 
@@ -1924,10 +2049,10 @@ function renderSlideOver(lead) {
     const log = JSON.parse(lead['_StatusLog'] || '[]');
     if (log.length > 0) {
       logEl.innerHTML = log.map(e =>
-        `<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)">
+        `<div  class="g-style-63">
           ${statusBadgeHtml(e.status)}
-          <span style="color:var(--text-sec)">${escHtml(e.by || '')}</span>
-          <span style="margin-left:auto;color:var(--text-dis);font-size:11px">${escHtml(e.at || '')}</span>
+          <span  class="tc-sec">${escHtml(e.by || '')}</span>
+          <span  class="g-style-64">${escHtml(e.at || '')}</span>
         </div>`
       ).join('');
       logSec.style.display = 'block';
@@ -1959,7 +2084,7 @@ function renderSlideOver(lead) {
   if (allowed.includes('CALL_2'))    ftHtml += `<button class="btn-secondary" onclick="updateStatus('CALL_2')"><i data-lucide="phone"></i> Goi L2</button>`;
   if (allowed.includes('CALL_3'))    ftHtml += `<button class="btn-secondary" onclick="updateStatus('CALL_3')"><i data-lucide="phone"></i> Goi L3</button>`;
   if (allowed.includes('FAILED'))    ftHtml += `<button class="btn-secondary" onclick="toggleFailSection()"><i data-lucide="x-circle"></i> That bai</button>`;
-  if (allowed.includes('CONFIRMED')) ftHtml += `<button class="btn-primary" onclick="confirmChot()" style="margin-left:auto"><i data-lucide="check-circle"></i> Chot don</button>`;
+  if (allowed.includes('CONFIRMED')) ftHtml += `<button class="btn-primary g-style-24" onclick="confirmChot()" ><i data-lucide="check-circle"></i> Chốt đơn</button>`;
   document.getElementById('so-footer').innerHTML = ftHtml;
   reIcons();
   // Load location list first, then auto-parse address
@@ -2077,8 +2202,8 @@ function autoSaveAddress() {
   const address  = document.getElementById('so-address')?.value || '';
   if (!leadId || !province) return;
   callGAS('updateLeadData', { leadId, province, district, ward, address }, {
-    onSuccess() { showToast('Da luu dia chi', 'success'); },
-    onError(e)  { showToast('Loi luu: ' + e, 'error'); }
+    onSuccess() { showToast('Đã lưu địa chỉ', 'success'); },
+    onError(e)  { showToast('Lỗi lưu: ' + e, 'error'); }
   });
 }
 
@@ -2087,8 +2212,8 @@ function autoSaveCod() {
   if (!codInput || !AppState.selectedLead) return;
   const newCod = codInput.value;
   callGAS('updateLeadData', { leadId: AppState.selectedLead, _cod: newCod }, {
-    onSuccess() { showToast('Da luu Thu ho (COD)', 'success'); loadLeads(AppState.currentPage); },
-    onError(e)  { showToast('Loi luu COD: ' + e, 'error'); }
+    onSuccess() { showToast('Đã lưu Thu hộ (COD)', 'success'); loadLeads(AppState.currentPage); },
+    onError(e)  { showToast('Lỗi lưu COD: ' + e, 'error'); }
   });
 }
 
@@ -2116,22 +2241,22 @@ function autoParseAddress() {
 }
 
 /**
- * Manual parse: user clicks "Tach dia chi" after editing.
+ * Manual parse: user clicks "Tách địa chỉ" after editing.
  * Shows clear errors if address doesn't match.
  */
 function parseAddressFromInput() {
   const raw = (document.getElementById('so-address')?.value || '').trim();
-  if (!raw) { showToast('Nhap dia chi truoc', 'warn'); return; }
+  if (!raw) { showToast('Nhập địa chỉ trước', 'warn'); return; }
   const btn = document.getElementById('btn-parse-addr');
   const fb  = document.getElementById('so-parse-feedback');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner" style="width:11px;height:11px"></span> Dang tach...';
+  btn.innerHTML = '<span class="spinner icon-11" ></span> Dang tach...';
   callGAS('parseAddressGAS', raw, {
     onSuccess(r) {
       const d = r.data;
       if (!d) {
         fb.style.display = 'block';
-        fb.innerHTML = '<span style="color:var(--danger)">✕ Khong nhan dien duoc dia chi. Kiem tra lai.</span>';
+        fb.innerHTML = '<span  class="text-danger">✕ Khong nhan dien duoc dia chi. Kiem tra lai.</span>';
         return;
       }
       const conf = d.confidence || 'NONE';
@@ -2145,14 +2270,14 @@ function parseAddressFromInput() {
         // Error: LOW/NONE — show clear error, do NOT fill/save
         const msgs = d.warnings?.length ? d.warnings.join(', ') : 'Dia chi khong du thong tin tinh/huyen/xa';
         fb.style.display = 'block';
-        fb.innerHTML = `<span style="color:var(--danger)">✕ Khong the tach dia chi — ${escHtml(msgs)}</span>`;
+        fb.innerHTML = `<span  class="text-danger">✕ Khong the tach dia chi — ${escHtml(msgs)}</span>`;
         showToast('Dia chi khong khop — vui long kiem tra lai', 'error');
       }
     },
-    onError(e) { showToast('Loi tach: ' + e, 'error'); },
+    onError(e) { showToast('Lỗi tách: ' + e, 'error'); },
     onFinally() {
       btn.disabled = false;
-      btn.innerHTML = '<i data-lucide="scan-search" style="width:11px;height:11px"></i> Tach dia chi';
+      btn.innerHTML = '<i data-lucide="scan-search"  class="icon-11"></i> Tách địa chỉ';
       reIcons();
     }
   });
@@ -2161,11 +2286,11 @@ function parseAddressFromInput() {
 function showParseFeedback(conf, warnings) {
   const fb = document.getElementById('so-parse-feedback');
   if (!fb) return;
-  const confLabel = {HIGH:'Do chinh xac cao',MEDIUM:'Trung binh',LOW:'Thap',NONE:'Khong nhan dien'}[conf];
+  const confLabel = {HIGH:'Độ chính xác cao',MEDIUM:'Trung bình',LOW:'Thấp',NONE:'Khong nhan dien'}[conf];
   const confColor = {HIGH:'var(--s-done)',MEDIUM:'var(--warning)',LOW:'var(--s-call2)',NONE:'var(--text-dis)'}[conf];
   fb.style.display = 'block';
   fb.innerHTML = `<span style="color:${confColor}">● ${confLabel}</span>`
-    + (warnings.length ? ` — <span style="color:var(--text-sec)">${warnings.join(', ')}</span>` : '');
+    + (warnings.length ? ` — <span  class="tc-sec">${warnings.join(', ')}</span>` : '');
 }
 
 function copyInline(e, text) {
@@ -2174,7 +2299,7 @@ function copyInline(e, text) {
 }
 
 function confirmChot() {
-  const name = AppState.selectedLead ? document.getElementById('so-name').textContent : 'don nay';
+  const name = AppState.selectedLead ? document.getElementById('so-name').textContent : 'đơn này';
   confirmAction(`Xac nhan CHOT DON cho "${name}"?`, () => updateStatus('CONFIRMED'));
 }
 
@@ -2189,7 +2314,7 @@ function toggleFailNote() {
 function confirmFailed() {
   const reason = document.getElementById('so-fail-reason').value;
   const note   = (document.getElementById('so-fail-note') || {}).value || '';
-  if (!reason) { showToast('Chon ly do that bai', 'warn'); return; }
+  if (!reason) { showToast('Chọn lý do thất bại', 'warn'); return; }
   if (reason === 'OTHER' && !note.trim()) { showToast('Nhap ghi chu cho ly do Khac', 'warn'); return; }
   updateStatus('FAILED', { failReason: reason, failNote: note });
 }
@@ -2204,14 +2329,14 @@ function autoSaveColor() {
       if (r.data && r.data.sku) {
         const fields = document.querySelectorAll('.so-field-value');
         for (let el of fields) {
-          if (el.textContent === '(chua xac dinh)') {
+          if (el.textContent === '(chưa xác định)') {
             el.textContent = r.data.sku;
             break;
           }
         }
       }
     },
-    onError(e) { showToast('Loi luu mau: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi lưu màu: ' + e, 'error'); }
   });
 }
 
@@ -2227,7 +2352,7 @@ function updateStatus(newStatus, extra = {}) {
       closeSlideOver();
       loadLeads(AppState.currentPage);
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2242,7 +2367,7 @@ function loadOrders(page = 1) {
       AppState.ordersCurrentPage = d.page;
       renderOrdersTable(d.data, d.total, d.page);
     },
-    onError(e)   { showToast('Loi tai don: ' + e, 'error'); }
+    onError(e)   { showToast('Loi tai đơn: ' + e, 'error'); }
   });
 }
 
@@ -2260,25 +2385,25 @@ function renderOrdersTable(leads, total = 0, page = 1) {
 
   const tbody = document.getElementById('orders-tbody');
   if (!leads || leads.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-10" style="color:var(--text-dis)">Khong co don CONFIRMED</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-10 tc-dis" >Khong co don CONFIRMED</td></tr>';
     return;
   }
   tbody.innerHTML = leads.map(l => {
     const id  = l['_ID'] || '';
     const exp = l['_Exported'] || '';
-    return `<tr data-order-id="${escHtml(id)}" ${exp ? 'style="opacity:.55"' : ''}>
+    return `<tr data-order-id="${escHtml(id)}" ${exp ? '' : ''} class="g-style-65">
       <td><input type="checkbox" class="order-check" value="${escHtml(id)}" onchange="toggleOrderCheck('${escHtml(id)}',this.checked)"></td>
-      <td data-label="Khach hang">
-        <div style="font-weight:500">${escHtml(l['Người mua']||'')}</div>
-        <div style="font-size:12px;color:var(--text-sec)">${escHtml(l['Điện thoại']||'')}</div>
+      <td data-label="Khách hàng">
+        <div  class="fw-500">${escHtml(l['Người mua']||'')}</div>
+        <div  class="fs-12 tc-sec">${escHtml(l['Điện thoại']||'')}</div>
       </td>
       <td data-label="SKU">${escHtml(l['_sku']||'')}</td>
       <td data-label="Qty">${escHtml(String(l['_qty']||''))}</td>
-      <td data-label="Thu ho">${fmtVND(l['_cod'])}</td>
-      <td data-label="Dia chi" style="font-size:12px" title="${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', '))}">${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', ')||'—')}</td>
-      <td data-label="Import luc" style="font-size:12px;color:var(--text-sec)">${escHtml(l['_ImportedAt']||'')}</td>
+      <td data-label="Thu hộ">${fmtVND(l['_cod'])}</td>
+      <td data-label="Địa chỉ"  title="${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', '))}" class="fs-12">${escHtml([l['_street'],l['_ward'],l['_district'],l['_province']].filter(Boolean).join(', ')||'—')}</td>
+      <td data-label="Import lúc"  class="fs-12 tc-sec">${escHtml(l['_ImportedAt']||'')}</td>
       <td data-label="Export">
-        ${exp ? `<span class="status-badge" data-status="CONFIRMED">${escHtml(exp)}</span>` : '<span style="color:var(--text-dis)">—</span>'}
+        ${exp ? `<span class="status-badge" data-status="CONFIRMED">${escHtml(exp)}</span>` : '<span  class="tc-dis">—</span>'}
       </td>
     </tr>`;
   }).join('');
@@ -2314,7 +2439,7 @@ function exportOrdersConfirmed() {
 }
 function doExportExcel(leadIds, brandCode, shippingPackageCode) {
   if (!leadIds.length) return;
-  showToast('Dang tao file Excel...', 'info', 2000);
+  showToast('Đang tạo file Excel...', 'info', 2000);
   callGAS('exportOrders', { leadIds, brandCode, shippingPackageCode }, {
     onSuccess(r) {
       const { excelData, filename, count } = r.data;
@@ -2326,10 +2451,10 @@ function doExportExcel(leadIds, brandCode, shippingPackageCode) {
       XLSX.utils.book_append_sheet(wb, wsVersion, "Phiên bản");
       
       XLSX.writeFile(wb, filename);
-      showToast(`Exported ${count} don: ${filename}`, 'success', 5000);
+      showToast(`Exported ${count} đơn: ${filename}`, 'success', 5000);
       loadOrders();
     },
-    onError(e) { showToast('Loi export: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi export: ' + e, 'error'); }
   });
 }
 
@@ -2338,8 +2463,8 @@ function doExportExcel(leadIds, brandCode, shippingPackageCode) {
 // ============================================================
 function renderCurrentSheetCard(name, url, mode) {
   const modeBadge = mode === 'direct' 
-    ? '<span class="status-badge" style="background:#FFF7ED;color:#C2410C">Direct</span>' 
-    : '<span class="status-badge" style="background:#ECFDF5;color:#047857">Clone</span>';
+    ? '<span class="status-badge g-style-66" >Direct</span>' 
+    : '<span class="status-badge g-style-67" >Clone</span>';
   document.getElementById('current-sheet-name').textContent = name;
   document.getElementById('current-sheet-link').href = url || '#';
   document.getElementById('current-sheet-badge').innerHTML = modeBadge;
@@ -2375,21 +2500,21 @@ function loadSettings() {
       const brands = r.data || [];
       const el = document.getElementById('brands-list');
       if (el) {
-        if (!brands.length) { el.textContent = 'Chua co brands nao'; }
+        if (!brands.length) { el.textContent = 'Chưa có brands nào'; }
         else {
           el.innerHTML = brands.map(b =>
-            `<div class="flex items-center gap-2 py-2" style="border-bottom:1px solid var(--border)">
-              <i data-lucide="tag" style="width:14px;height:14px;color:var(--accent)"></i>
+            `<div class="flex items-center gap-2 py-2 g-style-17" >
+              <i data-lucide="tag"  class="g-style-68"></i>
               <strong>${escHtml(b.brandCode)}</strong>
-              <span style="color:var(--text-sec)">${escHtml(b.brandName)}</span>
-              <span class="ml-auto text-xs" style="color:var(--text-dis)">Kho: ${escHtml(b.maKho)}</span>
+              <span  class="tc-sec">${escHtml(b.brandName)}</span>
+              <span class="ml-auto text-xs tc-dis" >Kho: ${escHtml(b.maKho)}</span>
             </div>`
           ).join('');
         }
       }
 
       // Update selects — keep "Tat ca Brand" option
-      const allOpt = '<sl-option value="">Tat ca Brand</sl-option>';
+      const allOpt = '<sl-option value="">Tất cả Brand</sl-option>';
       const optHtml = allOpt + brands.map(b => `<sl-option value="${escHtml(b.brandCode)}">${escHtml(b.brandName)}</sl-option>`).join('');
       const bSel = document.getElementById('brand-select');
       const iSel = document.getElementById('import-brand');
@@ -2402,10 +2527,10 @@ function loadSettings() {
 
 function doDirectConnect() {
   const url = document.getElementById('direct-url-input').value.trim();
-  if (!url) { showToast('Nhap Sheet ID hoac URL', 'warn'); return; }
+  if (!url) { showToast('Nhập Sheet ID hoặc URL', 'warn'); return; }
   const btn = document.getElementById('btn-direct-connect');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Dang ket noi...';
+  btn.innerHTML = '<span class="spinner"></span> Đang kết nối...';
 
   // Hien thi loading cho sheets init
   document.getElementById('sheets-init-result').style.display = 'none';
@@ -2416,14 +2541,14 @@ function doDirectConnect() {
       renderCurrentSheetCard(d.name, d.url, 'direct');
       document.getElementById('direct-url-input').value = '';
       if (d.sheetsInitialized) renderSheetsInitResult(d.sheetsInitialized);
-      showToast('Ket noi va khoi tao thanh cong', 'success');
+      showToast('Kết nối va khoi tao thanh cong', 'success');
       reIcons();
       loadSettings(); // refresh brands list
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); },
+    onError(e) { showToast('Lỗi: ' + e, 'error'); },
     onFinally() {
       btn.disabled = false;
-      btn.innerHTML = '<i data-lucide="plug"></i> Ket noi';
+      btn.innerHTML = '<i data-lucide="plug"></i> Kết nối';
       reIcons();
     }
   });
@@ -2431,10 +2556,10 @@ function doDirectConnect() {
 
 function doCloneConnect() {
   const url = document.getElementById('clone-url-input').value.trim();
-  if (!url) { showToast('Nhap URL Sheet mau', 'warn'); return; }
+  if (!url) { showToast('Nhập URL Sheet mẫu', 'warn'); return; }
   const btn = document.getElementById('btn-clone-connect');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Dang clone...';
+  btn.innerHTML = '<span class="spinner"></span> Đang clone...';
 
   document.getElementById('sheets-init-result').style.display = 'none';
 
@@ -2448,7 +2573,7 @@ function doCloneConnect() {
       reIcons();
       loadSettings(); // refresh brands list
     },
-    onError(e) { showToast('Loi clone: ' + e, 'error'); },
+    onError(e) { showToast('Lỗi clone: ' + e, 'error'); },
     onFinally() {
       btn.disabled = false;
       btn.innerHTML = '<i data-lucide="copy"></i> Clone';
@@ -2458,14 +2583,14 @@ function doCloneConnect() {
 }
 
 /**
- * Hien thi ket qua khoi tao 6 sheets
+ * Hien thi kết quả khởi tạo 6 sheets
  * @param {Array} sheets [{name, status, rows}]
  */
 function renderSheetsInitResult(sheets) {
   if (!sheets || !sheets.length) return;
   const iconMap = { created: 'plus-circle', reset: 'refresh-cw' };
   const colorMap = { created: 'var(--s-done)', reset: 'var(--accent)' };
-  const labelMap = { created: 'Tao moi', reset: 'Da reset' };
+  const labelMap = { created: 'Tạo mới', reset: 'Đã reset' };
 
   document.getElementById('sheets-init-list').innerHTML = sheets.map(s => {
     const icon  = iconMap[s.status]  || 'check-circle';
@@ -2473,8 +2598,8 @@ function renderSheetsInitResult(sheets) {
     const label = labelMap[s.status] || s.status;
     const seedInfo = s.rows > 0 ? ` (+${s.rows} rows seed)` : '';
     return `<div class="flex items-center gap-2 py-1">
-      <i data-lucide="${icon}" style="width:14px;height:14px;color:${color};flex-shrink:0"></i>
-      <span style="font-weight:500;color:var(--text-pri)">${escHtml(s.name)}</span>
+      <i data-lucide="${icon}" class="icon-14 shrink-0" style="color:${color}"></i>
+      <span  class="g-style-69">${escHtml(s.name)}</span>
       <span class="ml-auto text-xs" style="color:${color}">${escHtml(label)}${escHtml(seedInfo)}</span>
     </div>`;
   }).join('');
@@ -2505,7 +2630,18 @@ function setSortLeads(col) {
 }
 
 // loadLeads — single authoritative definition with sort support
+const RELOAD_LIMIT_MS = 3 * 60 * 1000; // 3 minutes
+let _lastReloadTime = 0;
+
 function loadLeads(page) {
+  const now = Date.now();
+  if (page === AppState.currentPage && now - _lastReloadTime < RELOAD_LIMIT_MS && _lastReloadTime > 0) {
+    const remaining = Math.ceil((RELOAD_LIMIT_MS - (now - _lastReloadTime)) / 1000);
+    const mins = Math.floor(remaining / 60), secs = remaining % 60;
+    showToast(`Vui lòng đợi ${mins}:${String(secs).padStart(2,'0')} trước khi tải lại`, 'warn');
+    return;
+  }
+  _lastReloadTime = now;
   page = (typeof page === 'number' && !isNaN(page)) ? Math.max(1, page) : (AppState.currentPage || 1);
   const brandCode = AppState.activeBrand;
   const status    = getLeadsStatusFilter();
@@ -2550,31 +2686,31 @@ function loadBrandsTable() {
     onSuccess(r) {
       const brands = r.data || [];
       const tbody  = document.getElementById('brands-table-body');
-      if (!brands.length) { tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6" style="color:var(--text-dis)">Chua co brand</td></tr>'; return; }
+      if (!brands.length) { tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 tc-dis" >Chưa có brand</td></tr>'; return; }
       window._brandsData = brands; // l\u01b0u t\u1ea1m \u0111\u1ec3 onclick truy xu\u1ea5t
       tbody.innerHTML = brands.map((b, idx) => `
         <tr>
           <td><strong>${escHtml(b.brandCode)}</strong></td>
           <td>${escHtml(b.brandName)}</td>
           <td>${escHtml(b.maKho)}</td>
-          <td style="font-size:11px">${escHtml(b.partnerCode)}</td>
+          <td  class="fs-11">${escHtml(b.partnerCode)}</td>
           <td>${escHtml(b.bizType)}</td>
           <td>${b.active ? '<span class="status-badge" data-status="CONFIRMED">Active</span>' : '<span class="status-badge" data-status="FAILED">Inactive</span>'}</td>
-          <td style="display:flex;gap:6px">
+          <td  class="g-style-70">
             <button class="btn-secondary btn-sm" title="Cấu hình nguồn" onclick="openAddSourceShortcut('${escHtml(b.brandCode)}')">
-              <i data-lucide="link" style="width:14px;height:14px"></i> Cấu hình nguồn
+              <i data-lucide="link"  class="icon-14"></i> Cấu hình nguồn
             </button>
             <button class="btn-secondary btn-sm" title="Sửa" onclick="openEditBrandDialog(${idx})">
-              <i data-lucide="edit" style="width:14px;height:14px"></i>
+              <i data-lucide="edit"  class="icon-14"></i>
             </button>
             <button class="btn-secondary btn-sm" title="${b.active ? 'Tắt' : 'Bật'}" onclick="doToggleBrand('${escHtml(b.brandCode)}','${b.active}')">
-              ${b.active ? '<i data-lucide="power-off" style="width:14px;height:14px"></i>' : '<i data-lucide="power" style="width:14px;height:14px"></i>'}
+              ${b.active ? '<i data-lucide="power-off"  class="icon-14"></i>' : '<i data-lucide="power"  class="icon-14"></i>'}
             </button>
           </td>
         </tr>`).join('');
       reIcons();
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2658,12 +2794,12 @@ function saveBrandDialog() {
   const fn = _editBrandCode ? 'updateBrand' : 'addBrand';
   callGAS(fn, { code, name: name || code, maKho, bizType, orDefaults }, {
     onSuccess() { 
-      showToast(_editBrandCode ? 'Da cap nhat' : 'Da them brand', 'success'); 
+      showToast(_editBrandCode ? 'Đã cập nhật' : 'Đã thêm brand', 'success'); 
       document.getElementById('dlg-brand').hide();
       loadBrandsTable(); 
       loadSettingsBrandSelects(); 
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2671,8 +2807,8 @@ function doToggleBrand(code, isActive) {
   const msg = isActive === 'true' ? `Disable brand ${code}? Leads cu van giu, chi an khoi Leads view.` : `Enable brand ${code}?`;
   confirmAction(msg, () => {
     callGAS('toggleBrand', code, {
-      onSuccess() { showToast('Da cap nhat', 'success'); loadBrandsTable(); loadSettingsBrandSelects(); },
-      onError(e)  { showToast('Loi: ' + e, 'error'); }
+      onSuccess() { showToast('Đã cập nhật', 'success'); loadBrandsTable(); loadSettingsBrandSelects(); },
+      onError(e)  { showToast('Lỗi: ' + e, 'error'); }
     });
   });
 }
@@ -2681,7 +2817,7 @@ function loadSettingsBrandSelects(onDone) {
   callGAS('getBrands', false, {
     onSuccess(r) {
       const brands = r.data || [];
-      const allOpt = '<sl-option value="">Tat ca Brand</sl-option>';
+      const allOpt = '<sl-option value="">Tất cả Brand</sl-option>';
       const opts   = brands.map(b => `<sl-option value="${escHtml(b.brandCode)}">${escHtml(b.brandName)}</sl-option>`).join('');
       ['brand-select','import-brand'].forEach(id => {
         const el = document.getElementById(id);
@@ -2761,7 +2897,7 @@ function autoMapSuggest(sourceCol) {
 }
 
 function applyAutoMap() {
-  if (!_mappingRows.length) { showToast('Chua co hang nao', 'warn'); return; }
+  if (!_mappingRows.length) { showToast('Chưa có hàng nào', 'warn'); return; }
   let updated = 0;
   _mappingRows = _mappingRows.map(row => {
     const s = autoMapSuggest(row.sourceColumn);
@@ -2814,14 +2950,14 @@ function openInlineMappingEditor(brandCode, profileName) {
       }));
       if (!_mappingRows.length) {
         _mappingRows = [{ sourceColumn: '', targetColumn: 'Ng\u01b0\u1eddi mua', transform: 'none', required: 'YES', defaultValue: '' }];
-        document.getElementById('profile-version-badge').textContent = 'v1 (moi)';
+        document.getElementById('profile-version-badge').textContent = 'v1 (mới)';
       } else {
         const maxVer = Math.max(...(r.data || []).map(r => Number(r['Version']) || 1), 1);
         document.getElementById('profile-version-badge').textContent = 'v' + maxVer;
       }
       renderMappingRows();
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2833,17 +2969,17 @@ function closeInlineMappingEditor() {
 
 function renameCurrentProfile() {
   if (!_currentProfileBrand || !_currentProfileName) return;
-  const newName = prompt('Doi ten Profile sang:', _currentProfileName);
+  const newName = prompt('Đổi tên Profile sang:', _currentProfileName);
   if (!newName || newName.trim() === _currentProfileName) return;
   
   callGAS('renameProfile', { brandCode: _currentProfileBrand, oldName: _currentProfileName, newName: newName.trim() }, {
     onSuccess(r) {
-      showToast(`Da doi ten (cap nhat ${r.data.mapUpdated} mapping, ${r.data.srcUpdated} nguon)`, 'success');
+      showToast(`Đã đổi tên (cập nhật ${r.data.mapUpdated} mapping, ${r.data.srcUpdated} nguồn)`, 'success');
       _currentProfileName = newName.trim();
       document.getElementById('inline-mapping-title').textContent = `Mapping: ${_currentProfileBrand} / ${_currentProfileName}`;
       loadSourcesList();
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2852,7 +2988,7 @@ function deleteCurrentProfile() {
   confirmAction(`Ban co chac muon xoa profile "${_currentProfileName}"?\nLuu y: That bai neu co nguon dong bo dang dung.`, () => {
     callGAS('deleteProfile', { brandCode: _currentProfileBrand, profileName: _currentProfileName }, {
       onSuccess(r) {
-        showToast(`Da xoa (${r.data.deleted} dong mapping)`, 'success');
+        showToast(`Đã xóa (${r.data.deleted} dòng mapping)`, 'success');
         closeInlineMappingEditor();
         loadSourcesList();
       },
@@ -2874,16 +3010,16 @@ function renderMappingRows() {
       ondragstart="dragMappingStart(event,${i})"
       ondragover="event.preventDefault()"
       ondrop="dropMapping(event,${i})">
-      <td style="cursor:grab;color:var(--text-dis);text-align:center"><i data-lucide="grip-vertical"></i></td>
-      <td style="width:36px;text-align:center">
-        ${cs.label ? `<span style="font-size:13px;font-weight:700;color:${cs.color}" title="${conf === 'HIGH' ? 'Tu dong map chinh xac' : 'Goi y - kiem tra lai'}">${cs.label}</span>` : ''}
+      <td  class="g-style-71"><i data-lucide="grip-vertical"></i></td>
+      <td  class="g-style-72">
+        ${cs.label ? `<span class="fs-13 fw-700" style="color:${cs.color}" title="${conf === 'HIGH' ? 'Tu dong map chinh xac' : 'Goi y - kiem tra lai'}">${cs.label}</span>` : ''}
       </td>
       <td>
         ${hasHeaders
-          ? `<select class="oms-input" style="width:100%" onchange="_mappingRows[${i}].sourceColumn=this.value;_mappingRows[${i}]._confidence='NONE';renderMappingRows()">
+          ? `<select class="oms-input g-style-40"  onchange="_mappingRows[${i}].sourceColumn=this.value;_mappingRows[${i}]._confidence='NONE';renderMappingRows()">
               ${_profileSourceHeaders.map(h => `<option value="${escHtml(h)}" ${row.sourceColumn===h?'selected':''}>${escHtml(h)}</option>`).join('')}
              </select>`
-          : `<input class="oms-input" style="width:100%" value="${escHtml(row.sourceColumn)}" oninput="_mappingRows[${i}].sourceColumn=this.value">`
+          : `<input class="oms-input g-style-40"  value="${escHtml(row.sourceColumn)}" oninput="_mappingRows[${i}].sourceColumn=this.value">`
         }
       </td>
       <td>
@@ -2898,12 +3034,12 @@ function renderMappingRows() {
         </select>
       </td>
       <td>
-        <select class="oms-input" style="width:72px" onchange="_mappingRows[${i}].required=this.value">
+        <select class="oms-input g-style-73"  onchange="_mappingRows[${i}].required=this.value">
           <option value="YES" ${row.required==='YES'?'selected':''}>YES</option>
           <option value="NO"  ${row.required!=='YES'?'selected':''}>NO</option>
         </select>
       </td>
-      <td><input class="oms-input" style="width:100%" value="${escHtml(row.defaultValue)}" oninput="_mappingRows[${i}].defaultValue=this.value"></td>
+      <td><input class="oms-input g-style-40"  value="${escHtml(row.defaultValue)}" oninput="_mappingRows[${i}].defaultValue=this.value"></td>
       <td><button class="btn-secondary btn-sm" onclick="removeMappingRow(${i})"><i data-lucide="trash-2"></i></button></td>
     </tr>`;
   }).join('');
@@ -2942,10 +3078,10 @@ function saveProfileMappings() {
   if (_mappingRows.some(r => !r.sourceColumn)) { showToast('Cot nguon khong duoc de trong', 'warn'); return; }
   callGAS('saveMappings', { brandCode: _currentProfileBrand, profileName: _currentProfileName, rows: _mappingRows }, {
     onSuccess(r) {
-      showToast(`Da luu — version ${r.data.version}`, 'success');
+      showToast(`Đã lưu — version ${r.data.version}`, 'success');
       document.getElementById('profile-version-badge').textContent = 'v' + r.data.version;
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -2979,36 +3115,36 @@ function openNewProfileDialog() {
 
 function fetchProfileSheetTabs() {
   const url = document.getElementById('dlg-profile-sheet-url').value.trim();
-  if (!url) { showToast('Nhap URL truoc', 'warn'); return; }
-  showToast('Dang lay tabs...', 'info');
+  if (!url) { showToast('Nhập URL trước', 'warn'); return; }
+  showToast('Đang lấy tabs...', 'info');
   callGAS('getSheetTabsFn', url, {
     onSuccess(r) {
       const tabs = r.data || [];
       const sel = document.getElementById('dlg-profile-sheet-tab');
       sel.innerHTML = tabs.map(t => `<sl-option value="${escHtml(t)}">${escHtml(t)}</sl-option>`).join('');
       if (tabs.length) sel.value = tabs[0];
-      showToast('Da lay tabs', 'success');
+      showToast('Đã lấy tabs', 'success');
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
 function fetchProfileHeadersFromSheet() {
   const url = document.getElementById('dlg-profile-sheet-url').value.trim();
   const tab = document.getElementById('dlg-profile-sheet-tab').value;
-  if (!url) { showToast('Nhap URL truoc', 'warn'); return; }
-  showToast('Dang lay cot...', 'info');
+  if (!url) { showToast('Nhập URL trước', 'warn'); return; }
+  showToast('Đang lấy cột...', 'info');
   callGAS('getSheetHeadersFn', { urlOrId: url, tabName: tab }, {
     onSuccess(r) {
       _profileSourceHeaders = r.data || [];
       _renderProfileHeaderChips();
-      showToast(`Da lay ${_profileSourceHeaders.length} cot`, 'success');
+      showToast(`Đã lấy ${_profileSourceHeaders.length} cột`, 'success');
       // Auto-suggest if mapping editor already open
       if (_mappingRows.length && document.getElementById('inline-mapping-section').style.display !== 'none') {
         applyAutoMap();
       }
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -3034,15 +3170,15 @@ function _renderProfileHeaderChips() {
   if (!_profileSourceHeaders.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
   list.innerHTML = _profileSourceHeaders.map(h =>
-    `<span style="padding:3px 8px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;font-size:11px">${escHtml(h)}</span>`
+    `<span  class="g-style-74">${escHtml(h)}</span>`
   ).join('');
 }
 
 function saveProfileDialog() {
   const brandCode = document.getElementById('dlg-profile-brand').value;
   const name = document.getElementById('dlg-profile-name').value.trim();
-  if (!brandCode) { showToast('Chon Brand truoc', 'warn'); return; }
-  if (!name) { showToast('Ten Profile bat buoc', 'warn'); return; }
+  if (!brandCode) { showToast('Chọn Brand trước', 'warn'); return; }
+  if (!name) { showToast('Tên Profile bắt buộc', 'warn'); return; }
   document.getElementById('dlg-profile').hide();
   
   _currentProfileBrand = brandCode;
@@ -3063,8 +3199,8 @@ function saveProfileDialog() {
   switchSettingsTab('sources');
   const section = document.getElementById('inline-mapping-section');
   const title   = document.getElementById('inline-mapping-title');
-  title.textContent = `Mapping: ${brandCode} / ${name} (moi)`;
-  document.getElementById('profile-version-badge').textContent = 'v1 (moi)';
+  title.textContent = `Mapping: ${brandCode} / ${name} (mới)`;
+  document.getElementById('profile-version-badge').textContent = 'v1 (mới)';
   section.style.display = 'block';
   // Auto-suggest if headers were loaded
   if (_profileSourceHeaders.length > 0) {
@@ -3102,24 +3238,24 @@ function loadProductsList(brandOverride) {
       const prods = r.data || [];
       document.getElementById('products-count').textContent = prods.length + ' SKUs';
       const tbody = document.getElementById('products-table-body');
-      if (!prods.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6" style="color:var(--text-dis)">Chua co SKU</td></tr>'; return; }
+      if (!prods.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 tc-dis" >Chưa có SKU</td></tr>'; return; }
       tbody.innerHTML = prods.map(p => `
         <tr>
-          <td><strong style="font-size:11px">${escHtml(p.SKU||'')}</strong></td>
-          <td style="font-size:12px">${escHtml(p.Product_Name||'')}</td>
-          <td style="font-size:11px;color:var(--text-sec)">${escHtml(p.Model_Code||'')}</td>
-          <td style="font-size:11px">${escHtml(p.Color_Keywords||'')}</td>
-          <td style="font-size:11px">${escHtml(String(p.Size||''))}</td>
-          <td style="font-size:11px">${p.Price ? Number(p.Price).toLocaleString('vi-VN')+'d' : '—'}</td>
+          <td><strong  class="fs-11">${escHtml(p.SKU||'')}</strong></td>
+          <td  class="fs-12">${escHtml(p.Product_Name||'')}</td>
+          <td  class="fs-11 tc-sec">${escHtml(p.Model_Code||'')}</td>
+          <td  class="fs-11">${escHtml(p.Color_Keywords||'')}</td>
+          <td  class="fs-11">${escHtml(String(p.Size||''))}</td>
+          <td  class="fs-11">${p.Price ? Number(p.Price).toLocaleString('vi-VN')+'đ' : '—'}</td>
         </tr>`).join('');
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
 function openAddProductDialog() {
   const brand = document.getElementById('product-brand-sel').value;
-  if (!brand) { showToast('Chon Brand truoc', 'warn'); return; }
+  if (!brand) { showToast('Chọn Brand trước', 'warn'); return; }
   
   // Clear form
   document.getElementById('dlg-prod-sku').value = '';
@@ -3134,7 +3270,7 @@ function openAddProductDialog() {
 
 function saveProductDialog() {
   const brand = document.getElementById('product-brand-sel').value;
-  if (!brand) { showToast('Chon Brand truoc', 'warning'); return; }
+  if (!brand) { showToast('Chọn Brand trước', 'warning'); return; }
 
   const sku = document.getElementById('dlg-prod-sku').value.trim();
   const name = document.getElementById('dlg-prod-name').value.trim();
@@ -3153,17 +3289,17 @@ function saveProductDialog() {
 
   callGAS('addProduct', { brandCode: brand, sku, productName: name, modelCode: model, colorKeywords: color, size, price: Number(price) || 0 }, {
     onSuccess() { 
-      showToast('Da them SKU', 'success'); 
+      showToast('Đã thêm SKU', 'success'); 
       document.getElementById('dlg-product').hide();
       loadProductsList(); 
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
 function openImportProductsDialog() {
   const brand = document.getElementById('product-brand-sel').value;
-  if (!brand) { showToast('Chon Brand truoc', 'warn'); return; }
+  if (!brand) { showToast('Chọn Brand trước', 'warn'); return; }
   const input = document.createElement('input');
   input.type = 'file'; input.accept = '.csv';
   input.onchange = () => {
@@ -3171,8 +3307,8 @@ function openImportProductsDialog() {
     const reader = new FileReader();
     reader.onload = e => {
       callGAS('importProducts', { brandCode: brand, csvText: e.target.result }, {
-        onSuccess(r) { showToast(`Da import ${r.data.count} SKUs`, 'success'); loadProductsList(); },
-        onError(err) { showToast('Loi: ' + err, 'error'); }
+        onSuccess(r) { showToast(`Đã import ${r.data.count} SKUs`, 'success'); loadProductsList(); },
+        onError(err) { showToast('Lỗi: ' + err, 'error'); }
       });
     };
     reader.readAsText(file, 'UTF-8');
@@ -3204,33 +3340,33 @@ function loadSourcesList() {
       const sources = r.data || [];
       const tbody   = document.getElementById('sources-table-body');
       if (!sources.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6" style="color:var(--text-dis)">Chua co nguon nao<br><small style="opacity:.7">Tao Profile roi bam "Gan nguon" hoac bam "+ Them Nguon"</small></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 tc-dis" >Chưa có nguồn nào<br><small  class="g-style-75">Tạo Profile rồi bấm "Gắn nguồn" hoac bam "+ Thêm Nguồn"</small></td></tr>';
       } else {
         const STATUS_COLOR = { OK:'CONFIRMED', ERROR:'FAILED', SYNCING:'CALL_1', NEVER:'NEW' };
         tbody.innerHTML = sources.map(s => `
           <tr>
             <td><strong>${escHtml(s.sourceName)}</strong></td>
-            <td style="font-size:11px">${escHtml(s.brandCode)}</td>
-            <td style="font-size:11px">${escHtml(s.sheetTab)}</td>
+            <td  class="fs-11">${escHtml(s.brandCode)}</td>
+            <td  class="fs-11">${escHtml(s.sheetTab)}</td>
             <td>
-              <button class="btn-secondary btn-sm" onclick="openInlineMappingEditor('${escHtml(s.brandCode)}','${escHtml(s.profileName)}')" style="font-size:11px;gap:4px">
-                <i data-lucide="git-branch" style="width:12px;height:12px"></i> ${escHtml(s.profileName)}
+              <button class="btn-secondary btn-sm g-style-76" onclick="openInlineMappingEditor('${escHtml(s.brandCode)}','${escHtml(s.profileName)}')" >
+                <i data-lucide="git-branch"  class="g-style-77"></i> ${escHtml(s.profileName)}
               </button>
             </td>
-            <td><span class="status-badge" data-status="${STATUS_COLOR[s.status]||'NEW'}">${escHtml(s.status)}</span>${!s.active?'<span style="font-size:10px;color:var(--text-dis);margin-left:4px">OFF</span>':''}</td>
-            <td style="font-size:11px;color:var(--text-sec)">${escHtml(s.lastSyncAt||'\u2014')}</td>
-            <td style="font-size:11px">${escHtml(String(s.rowCount))}</td>
-            <td style="display:flex;gap:4px;flex-wrap:wrap">
+            <td><span class="status-badge" data-status="${STATUS_COLOR[s.status]||'NEW'}">${escHtml(s.status)}</span>${!s.active?'<span  class="g-style-78">OFF</span>':''}</td>
+            <td  class="fs-11 tc-sec">${escHtml(s.lastSyncAt||'\u2014')}</td>
+            <td  class="fs-11">${escHtml(String(s.rowCount))}</td>
+            <td  class="g-style-79">
               <button class="btn-secondary btn-sm" onclick="doSyncOne('${escHtml(s.sourceId)}','${escHtml(s.sourceName)}')" title="Sync ngay"><i data-lucide="refresh-cw"></i></button>
               <button class="btn-secondary btn-sm" onclick="doToggleSource('${escHtml(s.sourceId)}')" title="${s.active?'Tat':'Bat'}"><i data-lucide="${s.active?'pause':'play'}"></i></button>
-              <button class="btn-secondary btn-sm" onclick="doDeleteSource('${escHtml(s.sourceId)}','${escHtml(s.sourceName)}')" title="Xoa"><i data-lucide="trash-2"></i></button>
+              <button class="btn-secondary btn-sm" onclick="doDeleteSource('${escHtml(s.sourceId)}','${escHtml(s.sourceName)}')" title="Xóa"><i data-lucide="trash-2"></i></button>
             </td>
           </tr>`).join('');
       }
       reIcons();
       loadOrphanedProfiles(sources);
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -3245,16 +3381,16 @@ function loadOrphanedProfiles(existingSources) {
       if (!orphans.length) { el.style.display = 'none'; return; }
       el.style.display = 'block';
       document.getElementById('orphaned-profiles-list').innerHTML = orphans.map(p => `
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
-          <span class="status-badge" data-status="CALL_1" style="font-size:10px">${escHtml(p.brandCode||'?')}</span>
-          <span style="font-size:13px;font-weight:600">${escHtml(p.profileName)}</span>
-          <span style="font-size:11px;color:var(--text-sec)">v${p.version}</span>
-          <div style="flex:1"></div>
+        <div  class="g-style-80">
+          <span class="status-badge g-style-81" data-status="CALL_1" >${escHtml(p.brandCode||'?')}</span>
+          <span  class="g-style-82">${escHtml(p.profileName)}</span>
+          <span  class="fs-11 tc-sec">v${p.version}</span>
+          <div  class="flex-1"></div>
           <button class="btn-secondary btn-sm" onclick="openInlineMappingEditor('${escHtml(p.brandCode||'')}','${escHtml(p.profileName)}')">
-            <i data-lucide="git-branch" style="width:12px;height:12px"></i> Xem mapping
+            <i data-lucide="git-branch"  class="g-style-77"></i> Xem mapping
           </button>
           <button class="btn-primary btn-sm" onclick="openAddSourceWizardWithProfile('${escHtml(p.brandCode||'')}','${escHtml(p.profileName)}')">
-            <i data-lucide="link" style="width:12px;height:12px"></i> Gan nguon
+            <i data-lucide="link"  class="g-style-77"></i> Gắn nguồn
           </button>
         </div>`).join('');
       reIcons();
@@ -3310,7 +3446,7 @@ function toggleSyncTrigger() {
       showToast(isActive ? 'Da tat trigger' : 'Da bat Auto Sync', 'success');
       checkTriggerStatus();
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -3329,7 +3465,7 @@ function doSyncOne(sourceId, sourceName) {
 function doToggleSource(sourceId) {
   callGAS('toggleSourceFn', sourceId, {
     onSuccess() { loadSourcesList(); },
-    onError(e)  { showToast('Loi: ' + e, 'error'); }
+    onError(e)  { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -3337,7 +3473,7 @@ function doDeleteSource(sourceId, name) {
   confirmAction(`Xoa nguon "${name}"?`, () => {
     callGAS('deleteSourceFn', sourceId, {
       onSuccess() { showToast('Da xoa', 'success'); loadSourcesList(); },
-      onError(e)  { showToast('Loi: ' + e, 'error'); }
+      onError(e)  { showToast('Lỗi: ' + e, 'error'); }
     });
   });
 }
@@ -3377,7 +3513,7 @@ function fetchSourceTabs() {
       if (!tabs.length) { showToast('Sheet khong co tab nao', 'error'); return; }
       document.getElementById('dlg-source-tab').innerHTML = tabs.map(t => `<sl-option value="${escHtml(t)}">${escHtml(t)}</sl-option>`).join('');
       if (tabs.length) document.getElementById('dlg-source-tab').value = tabs[0];
-      showToast('Da lay tabs', 'success');
+      showToast('Đã lấy tabs', 'success');
     },
     onError(e) { showToast('Khong mo duoc sheet: ' + e, 'error'); }
   });
@@ -3414,7 +3550,7 @@ function doImportMasterLocation() {
   if (!_masterLocCsvText) { showToast('Chua chon file', 'warn'); return; }
   const btn = document.getElementById('btn-import-master-loc');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Dang import...';
+  btn.innerHTML = '<span class="spinner"></span> Đang import...';
   callGAS('importMasterLocation', { csvText: _masterLocCsvText }, {
     onSuccess(r) {
       const count = r.data.count;
@@ -3451,7 +3587,7 @@ function saveSourceDialog() {
       document.getElementById('dlg-source').hide();
       loadSourcesList(); 
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
@@ -3463,22 +3599,22 @@ function loadShippingTable() {
     onSuccess(r) {
       const pkgs = r.data || [];
       const tbody = document.getElementById('shipping-table-body');
-      if (!pkgs.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6" style="color:var(--text-dis)">Chua co goi van chuyen nao</td></tr>'; return; }
+      if (!pkgs.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 tc-dis" >Chua co goi van chuyen nao</td></tr>'; return; }
       window._shippingData = pkgs;
       tbody.innerHTML = pkgs.map(p => `
         <tr>
           <td><strong>${escHtml(p.code)}</strong></td>
           <td>${escHtml(p.name)}</td>
           <td>${p.active ? '<span class="status-badge" data-status="CONFIRMED">Active</span>' : '<span class="status-badge" data-status="FAILED">Inactive</span>'}</td>
-          <td style="display:flex;gap:6px">
+          <td  class="g-style-70">
             <button class="btn-secondary btn-sm" title="Sửa" onclick="openEditShippingDialog('${escHtml(p.id)}')">
-              <i data-lucide="edit" style="width:14px;height:14px"></i>
+              <i data-lucide="edit"  class="icon-14"></i>
             </button>
             <button class="btn-secondary btn-sm" title="${p.active ? 'Tắt' : 'Bật'}" onclick="toggleShippingPackageUI('${escHtml(p.id)}')">
-              ${p.active ? '<i data-lucide="power-off" style="width:14px;height:14px"></i>' : '<i data-lucide="power" style="width:14px;height:14px"></i>'}
+              ${p.active ? '<i data-lucide="power-off"  class="icon-14"></i>' : '<i data-lucide="power"  class="icon-14"></i>'}
             </button>
             <button class="btn-danger btn-sm" title="Xoá" onclick="deleteShippingPackageUI('${escHtml(p.id)}')">
-              <i data-lucide="trash" style="width:14px;height:14px"></i>
+              <i data-lucide="trash"  class="icon-14"></i>
             </button>
           </td>
         </tr>
@@ -3544,11 +3680,11 @@ function saveShippingPackageUI() {
 function toggleShippingPackageUI(id) {
   callGAS('toggleShippingPackage', id, {
     onSuccess() {
-      showToast('Da cap nhat trang thai', 'success');
+      showToast('Đã cập nhật trang thai', 'success');
       loadShippingTable();
       loadOrdersShippingSelect();
     },
-    onError(e) { showToast('Loi: ' + e, 'error'); }
+    onError(e) { showToast('Lỗi: ' + e, 'error'); }
   });
 }
 
