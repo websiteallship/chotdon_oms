@@ -90,3 +90,32 @@ Thay thế:
 - `🔴 BLOCK` → text: `BLOCK` (styled bằng CSS color)
 
 **Ngoại lệ cho phép:** Emoji trong văn bản mô tả/hướng dẫn thuần text (không phải icon nghĩa vụ).
+
+### 7. Kích thước Icon — BẮT BUỘC đồng bộ với Typography Scale
+
+> Kích thước icon phải tương xứng với font-size của context đi kèm (text-cap height ≈ 75% icon size).
+
+| Ngữ cảnh | Font size | Icon size | CSS class |
+|---|---|---|---|
+| Page Title (H1) | 20px | 20×20px | `style="width:20px;height:20px"` |
+| Section Heading (H2/H3) | 16px | 18×18px | `style="width:18px;height:18px"` |
+| Body / Button / Input label | 14px | 16×16px | `style="width:16px;height:16px"` |
+| Button `.btn-sm` (nhỏ) | 13px | 14×14px | `style="width:14px;height:14px"` |
+| Table cell / Tag / Badge | 13px | 13×13px | `style="width:13px;height:13px"` |
+| Topbar Logo | 15px | 18×18px | `style="width:18px;height:18px"` |
+| Bottom Nav (mobile) | 10px | 20×20px | `style="width:20px;height:20px"` |
+| Sidebar Nav item | 13px | 16×16px | `style="width:16px;height:16px"` |
+| Meta / Hint (inline) | 11px | 11×11px | `style="width:11px;height:11px"` |
+
+**Quy tắc áp dụng trong CSS global (`WebApp.html`):**
+```css
+/* Chuẩn kích thước icon theo context */
+.btn-primary i, .btn-secondary i, .btn-danger i { width: 14px; height: 14px; flex-shrink: 0; }
+.btn-sm i { width: 13px; height: 13px; }
+.nav-item i { width: 16px; height: 16px; flex-shrink: 0; }
+.bnav-item i { width: 20px; height: 20px; }
+.topbar-logo i { width: 18px; height: 18px; }
+.warn-inline i { width: 11px; height: 11px; }
+```
+
+**NGHIÊM CẤM:** Không hard-code `width:24px` hay `width:32px` cho icon trong nút hoặc text inline — sẽ phá vỡ căn chỉnh với chữ.
